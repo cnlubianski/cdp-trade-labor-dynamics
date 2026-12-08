@@ -1,0 +1,20 @@
+{
+ "example": "four_sector_full_resolve",
+ "max_abs_diff_vs_authors_Hvect": 2.4424906541753444e-15,
+ "outer_iterations": 21,
+ "seconds": 87.546900112,
+ "finished": "2026-11-15 21:28:33",
+ "comparison": [
+  {
+   "id": "4S/resolve",
+   "kind": "solver",
+   "what": "max |our re-solved value path - authors' Hvectnoshock|",
+   "ours": 2.4424906541753444e-15,
+   "reference": 0.0,
+   "abs_diff": 2.4424906541753444e-15,
+   "tol": 0.001,
+   "status": "PASS",
+   "note": "21 outer iterations, 88s; tolerance = the algorithm's own 1e-3 stopping rule"
+  }
+ ]
+}

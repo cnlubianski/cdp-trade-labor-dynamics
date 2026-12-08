@@ -1,0 +1,345 @@
+% ======================= PART I. QUESTION AND MOTIVATION =======================
+
+% ---------- 2. The talk in one slide ----------
+\begin{frame}[label=sloneslide]{The talk in one slide}
+  \appbuttons{\appbtn{appgloss}{A1 Glossary}}
+  \lead{\textbf{Question.} CDP's counterfactual for the China shock is one path, computed at one value of the
+  migration elasticity $\nu$ with loose numerical tolerances. How much of it is economics, and how much is fragile?}
+  \begin{columns}[T]
+    \begin{column}{0.57\textwidth}
+      \begin{enumerate}\footnotesize
+        \setlength{\itemsep}{0.45em}
+        \item \textbf{Solve it exactly.} Newton--Krylov on 217,800 unknowns, residual below $10^{-8}$.
+              The headline survives at $\hat\nu$; the count of losing markets moves (38 to 42).
+        \item \textbf{Vary $\nu$; add standard errors.} 12 exact solves over $\nu\in[1.5,12]$, interpolated:
+              the first standard errors on CDP's counterfactuals.
+        \item \textbf{Add a spatial margin.} A nested logit with states as nests and one parameter $\lambda$:
+              what changes if moving across states is stickier than across sectors?
+        \item \textbf{Try to estimate it.} A state-flow estimate of the geographic elasticity (IPUMS)
+              failed; I report that as a finding.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{block}{What comes out}
+        \footnotesize
+        \begin{tabular}{@{}p{2.75cm}p{2.75cm}@{}}
+          \stat{0.175\%}{aggregate welfare at $\hat\nu$ (paper: about 0.2\%)} &
+          \stat{0.11--0.21\%}{95\% range, $\nu$ uncertainty only}\\[4pt]
+          \stat{1.7\%$\to$9.0\%}{markets losing, $\nu=1.5\to12$} &
+          \stat{5\%$\to$11\%}{long-run share losing, $\lambda=1\to0.2$}
+        \end{tabular}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{alertblock}{The pattern}
+    \footnotesize The \emph{aggregate} gain is positive and small at every $\nu$ (0.09 to 0.21\%) and does not move with $\lambda$. \emph{Who} loses depends strongly on $\nu$ and, in the long run, on $\lambda$; the speed of adjustment depends on $\nu$.
+  \end{alertblock}
+\end{frame}
+\note{The whole talk on one slide; if I only had two minutes I would say this. The paper reports one number for aggregate welfare, about 0.2 percent. I show four things. One: when I solve the same model with a method that drives the numerical error to essentially zero, the headline survives, at 0.175 percent, but quantities that count markets above or below zero move, from 38 losing markets to 42. Two: the one parameter that is estimated imprecisely, the migration elasticity nu, has a standard error of 3.13 around 5.34. I solved the model at 12 values of nu from 1.5 to 12 and interpolated, which gives the first standard errors on the counterfactuals: the 95 percent range for aggregate welfare is about 0.11 to 0.21 percent. The share of labor markets that lose goes from 1.7 percent at nu equal to 1.5 to 9.0 percent at nu equal to 12. Three: I add a spatial margin, a nested logit in which workers first choose a state and then a sector, controlled by one parameter lambda. Aggregate welfare does not move, but the share of markets losing in the long run goes from about 5 percent to 11 percent when geography is sticky. Four: I tried to estimate the geographic elasticity from IPUMS state flows and could not; that failed estimation is itself a result. The pattern to remember: the aggregate is positive, small and insensitive to the spatial margin; who loses is sensitive.}
+
+% ---------- 3. Roadmap ----------
+\begin{frame}[label=slroadmap]{Roadmap}
+  \appbuttons{\appbtn{appcontents}{Appendix contents}\appbtn{appqa}{A14 Questions}}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \begin{enumerate}\small
+        \setlength{\itemsep}{0.55em}
+        \item \textbf{Motivation} (about 8 min). The question, the model, why a grid in $\nu$, why spatial components.
+        \item \textbf{The computation} (about 12 min). Why the original solution is not exact; Newton--Krylov from
+              scratch; our solver; why small $\nu$ needed continuation.
+        \item \textbf{Results across $\nu$} (about 10 min). Welfare, who loses, employment dynamics, standard errors.
+        \item \textbf{The spatial margin} (about 6 min). Nested logit: same total, different people.
+        \item \textbf{Wrap-up} (about 4 min). What we can and cannot claim; next steps.
+        \item \textbf{If there is time.} Why the state-flow estimate of the geographic elasticity failed.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \begin{block}{Vocabulary used throughout}
+        \footnotesize
+        \textbf{Labor market}: a state--sector pair; $50\times23=1{,}150$ (sector 0 is non-employment).\\[2pt]
+        \textbf{Baseline}: the economy with the China shock. \textbf{Counterfactual}: without it.\\[2pt]
+        \textbf{Welfare change}: the gain or loss from the shock in a labor market (paper eq.\ 28).\\[2pt]
+        \textbf{Exact}: the model's equations solved until the residual is below $10^{-8}$.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Roadmap with a time budget. Part one is motivation: what the paper does, what the migration elasticity nu is, why I put a grid on it, and why I add a spatial dimension. Part two is the computation, which is where most of my own work is, and I will build the Newton--Krylov method from scratch so that nobody needs to know it in advance. Part three is results as functions of nu. Part four is the nested logit. Then wrap-up. Right-hand box: four words I use all the time. A labor market is a state and sector pair, with non-employment as sector zero, so there are 1,150 of them. Baseline means the world as it happened, with the China shock; counterfactual means the world without it; the effect of the shock is the difference. Exact means I solved the equations until the residual is below ten to the minus eight.}
+
+% ---------- 4. Starting point ----------
+\begin{frame}{Starting point: CDP ask what the U.S.\ would look like without the China shock}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \lead{\textbf{Question.} Keep the 2000--2007 world as observed, but remove the rise in Chinese
+      productivity. How do employment and welfare change across U.S.\ sectors, states and labor markets over time?}
+      \begin{itemize}\small
+        \setlength{\itemsep}{0.3em}
+        \item \textbf{Model.} Dynamic spatial trade model: 50 U.S.\ states, 22 sectors, 37 other countries,
+              forward-looking workers with costly migration.
+        \item \textbf{The shock.} Chinese sectoral productivity changes that match the
+              predicted rise in U.S.\ imports from China (Autor--Dorn--Hanson).
+        \item \textbf{Method.} ``Dynamic hat algebra'': solve in time differences, so the levels of
+              productivities, trade costs and migration costs are never estimated.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{What the paper reports}
+        \footnotesize
+        \begin{tabular}{@{}p{3.2cm}p{3.2cm}@{}}
+          \stat{$-0.36$ pp}{manufacturing employment share, long run} &
+          \stat{+0.2\%}{aggregate U.S.\ welfare}\\[1pt]
+          \stat{$-0.8$ to $+1\%$}{welfare across 1{,}150 labor markets} &
+          \stat{$\approx$25\%}{of the manufacturing decline from computers and electronics}
+        \end{tabular}
+      \end{block}
+      \begin{alertblock}{What it does not report}
+        \footnotesize Any measure of uncertainty. Each result is one path at $\nu=5.34$, from an
+        algorithm stopped at tolerances of $10^{-3}$ (values) and $10^{-7}$ (wages).
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \source{Caliendo, Dvorkin and Parro (2019), \emph{Econometrica} 87(3), and its Online Appendix.}
+\end{frame}
+\note{Where this starts. CDP is a general-equilibrium model of the U.S. economy, solved over 200 quarters, in which workers choose where to work, and move at a cost, and the China shock is a change in Chinese productivity calibrated so that it reproduces the rise in U.S. imports from China that the Autor--Dorn--Hanson instrument predicts. The headline numbers on the right are the paper's: a fall of 0.36 percentage points in the manufacturing employment share in the long run, aggregate welfare up about 0.2 percent, welfare effects across the 1,150 labor markets from about minus 0.8 to plus 1 percent, and about a quarter of the manufacturing decline coming from computers and electronics. The technical contribution is hat algebra: because everything is solved in time differences, the levels of productivities and migration costs are never needed. The red box is the gap I work on: these are single numbers. The paper's own robustness exercise, which I show shortly, covers a narrow range of nu, and the numerical tolerances in the replication code are loose. I replicated the paper earlier, and everything here starts from that replication.}
+
+% ---------- 5. The model in one page ----------
+\begin{frame}[label=slmodel]{The model on one page}
+  \appbuttons{\appbtn{appsystem}{A2 System equations}\appbtn{appgloss}{A1 Glossary}}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \begin{block}{Workers: forward-looking, with taste shocks}
+        \footnotesize
+        A worker in market $nj$ (state $n$, sector $j$) values next period's markets and pays a moving cost
+        $\tau$. With i.i.d.\ extreme-value taste shocks of scale $\nu$:
+        \vspace{-5pt}
+        \[ V_t^{nj}=\log C_t^{nj}+\nu\log\sum_{i,k}\exp\!\big(\beta V_{t+1}^{ik}-\tau^{nj,ik}\big)^{1/\nu} \]
+        \vspace{-8pt}
+        \[ \mu_t^{nj,ik}=\frac{\exp(\beta V_{t+1}^{ik}-\tau^{nj,ik})^{1/\nu}}{\sum_{m,h}\exp(\beta V_{t+1}^{mh}-\tau^{nj,mh})^{1/\nu}} \]
+      \end{block}
+      \begin{block}{Firms and trade, every quarter}
+        \footnotesize Given where workers are, goods markets clear across 87 regions (50 states and 37
+        countries) and 22 sectors, with input--output links. This gives wages and prices.
+      \end{block}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \begin{block}{Two directions of time}
+        \footnotesize
+        \textbf{Values go backward:} $V_t$ depends on $V_{t+1}$.\\
+        \textbf{Employment goes forward:} $L_{t+1}^{nj}=\sum_{i,k}\mu_t^{ik,nj}L_t^{ik}$.\\
+        And the flow $\mu_t$ depends on the \emph{future} value $V_{t+1}$.
+      \end{block}
+      \begin{block}{Baseline, counterfactual, hat algebra}
+        \footnotesize
+        \textbf{Baseline:} the economy as it happened (with the China shock).\\
+        \textbf{Counterfactual:} the same economy with Chinese productivity held fixed.\\
+        \textbf{Effect of the shock} = baseline minus counterfactual.\\
+        Time-differencing eq.\ 3 removes $\tau$ and the levels of $V$. Beyond the authors' data, only
+        $\beta=0.99$ per quarter and $\nu$ are needed.
+      \end{block}
+      \inwords{Workers move toward markets that are expected to be better, but taste shocks mean they
+      do not all move. $\nu$ sets how many do.}
+    \end{column}
+  \end{columns}
+  \source{Caliendo, Dvorkin and Parro (2019), eqs.\ 2--4 and 16; detail in the appendix.}
+\end{frame}
+\note{The model in one slide, at the level you need. Workers: each worker sits in a labor market, a state and sector pair. Next period they can stay or move to any of the 1,150 markets; moving costs something, and each worker has a random taste shock for each destination. If those shocks follow the extreme-value distribution, two things come out in closed form. The value of being in a market is the current log consumption plus a log-sum over destinations, and the share of workers who go to each destination is a logit share. The scale of the shocks is nu. Big nu means taste shocks dominate and workers hardly respond to value differences; small nu means they respond strongly. Firms and trade: every quarter, given where workers are, the goods markets clear across 87 regions, which gives wages and prices. The key structural fact is the bottom-left box: values are computed backward in time, because tomorrow's value feeds into today's, but workers move forward in time, and the flows depend on tomorrow's value. So you cannot just solve forward or just backward. The baseline is a two-point boundary problem: we know where workers start, we know the long-run steady state, and we need a path that connects them consistently. That is what makes the computation hard, and it is the subject of part two.}
+
+% ---------- 6. What nu does ----------
+\begin{frame}[label=slnuwhat]{What $\nu$ does: the elasticity of moves with respect to value is $\beta/\nu$}
+  \appbuttons{\appbtn{appgloss}{A1 Glossary}}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \lead{Time-differencing the migration share (paper eq.\ 16) gives the flow in changes:}
+      \vspace{-6pt}
+      \[ \dot\mu_t^{nj,ik}=\frac{(\dot u_{t+1}^{ik})^{\beta/\nu}}{\sum_{m,h}\mu_{t-1}^{nj,mh}\,(\dot u_{t+1}^{mh})^{\beta/\nu}} \]
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.3em}
+        \item $\dot u_{t+1}^{ik}=\exp(V_{t+1}^{ik}-V_{t}^{ik})$ is the relative change in the value of a destination.
+        \item The flow into a destination moves with its value to the power $\beta/\nu$.
+        \item \textbf{Small $\nu$: mobile workers. Large $\nu$: sticky workers.}
+      \end{itemize}
+      \begin{alertblock}{What we will see}
+        \footnotesize $\nu$ sets the \emph{speed} of adjustment. The manufacturing effect reaches 90\% of its
+        long-run value after 29 quarters at $\nu=1.5$, 40 at $\hat\nu$, and 58 at $\nu=12$.
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      {\footnotesize Elasticity of the flow into a market with respect to its value, $\beta/\nu$}\\[2pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=5.0cm, xlabel={$\nu$ (quarterly)}, ylabel={$\beta/\nu$}, xmin=1, xmax=12.5, ymin=0, ymax=0.8,
+                     xtick={1.5,3,5.3436,8,12}, xticklabels={1.5,3,5.34,8,12}, ytick={0,0.2,0.4,0.6,0.8}, clip=false]
+          \addplot[navy, no marks] table[x=nu, y=elasticity, col sep=comma] {data/nu_meaning.csv};
+          \addplot[only marks, mark=*, mark size=2pt, rust] coordinates {(1.5,0.66) (5.3436,0.1853) (12,0.0825)};
+          \node[anchor=south west, font=\tiny, text=rust] at (axis cs:1.7,0.66) {0.66 at $\nu=1.5$};
+          \node[anchor=south west, font=\tiny, text=rust] at (axis cs:5.7,0.25) {0.19 at $\hat\nu=5.34$};
+          \node[anchor=south, font=\tiny, text=rust] at (axis cs:11.3,0.14) {0.08 at $\nu=12$};
+        \end{axis}
+      \end{tikzpicture}\\[2pt]
+      {\footnotesize Between the ends of my grid, the response of flows to value differences differs by a factor of eight.}
+    \end{column}
+  \end{columns}
+  \source{Paper eq.\ 16; $\beta=0.99$ per quarter. Speeds from my exact solutions (slide on employment dynamics).}
+\end{frame}
+\note{This is the slide that tells you why nu matters. In the paper's time-differenced form, equation 16, the flow of workers into a destination changes with the relative change in that destination's value raised to the power beta over nu. So beta over nu is an elasticity: a one percent rise in the value of a destination raises the flow toward it by beta over nu percent, holding the alternatives fixed. At the paper's estimate of 5.34 that is 0.19. At nu equal to 1.5 it is 0.66, and at nu equal to 12 it is 0.08. So across the range I study, workers' responsiveness differs by a factor of eight. This is not a technicality: it is the parameter that determines how quickly displaced workers reallocate, and so how long adjustment lasts and who is stuck. The red box previews a result: the long-run employment effect barely moves with nu, but the time to reach 90 percent of it goes from 29 quarters to 58. Plain-language reading: nu is how sticky workers are. The elasticity here is the structural one in the model, not the elasticity of observed migration to observed wages.}
+
+% ---------- 7. nu is imprecise ----------
+\begin{frame}{The migration elasticity is estimated imprecisely}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      {\footnotesize Sampling distribution of $\hat\nu$: normal, mean 5.34, s.e.\ 3.13}\\[2pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=5.1cm, xlabel={$\nu$}, ylabel={density}, xmin=-4.5, xmax=15, ymin=0, ymax=0.15, ytick={0,0.05,0.10},
+                     xtick={-4,0,4,8,12}, yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}, clip=false, axis y line=left, axis x line=bottom]
+          \addplot[draw=none, fill=rust!30, domain=-4.5:0, samples=40] {exp(-((x-5.3436)^2)/(2*3.13^2))/(3.13*sqrt(2*pi))} \closedcycle;
+          \addplot[draw=none, fill=cblue!18, domain=1.5:12, samples=80] {exp(-((x-5.3436)^2)/(2*3.13^2))/(3.13*sqrt(2*pi))} \closedcycle;
+          \addplot[navy, no marks] table[x=nu, y=pdf, col sep=comma] {data/nu_density.csv};
+          \addplot[only marks, mark=triangle*, mark size=1.7pt, cblue] coordinates
+            {(1.5,0.004) (2,0.004) (2.5,0.004) (3.2,0.004) (3.8895,0.004) (4.1796,0.004) (4.2,0.004) (4.4194,0.004) (5.3436,0.004) (7,0.004) (9,0.004) (12,0.004)};
+          \draw[rust, thick] (axis cs:5.3436,0) -- (axis cs:5.3436,0.127);
+          \node[anchor=south, font=\tiny, text=rust] at (axis cs:5.3436,0.129) {$\hat\nu=5.34$};
+          \draw[black!70, thick, |-|] (axis cs:3,0.112) -- (axis cs:5.3436,0.112);
+          \node[anchor=east, font=\tiny, text=black!75] at (axis cs:2.9,0.112) {paper's check, $\nu\in[3,5.34]$};
+          \node[anchor=west, font=\tiny, text=cblue] at (axis cs:8.2,0.06) {grid window $[1.5,12]$};
+          \node[anchor=east, font=\tiny, text=rust, align=right] at (axis cs:-0.3,0.042) {$\nu\le0$:\\4.4\% of mass};
+          \node[anchor=north west, font=\tiny, text=cblue] at (axis cs:1.2,0.021) {grid points};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.35em}
+        \item $\hat\nu=5.3436$, s.e.\ $3.13$ (authors' estimating code and data): $t\approx1.7$.
+        \item The 95\% interval $[-0.8,\,11.5]$ runs from impossible values ($\nu\le0$) to workers 2.3 times
+              stickier than the estimate.
+        \item The paper has no benchmark for the quarterly value and checks $\nu\in[3,5.34]$: narrow, and
+              only below the estimate.
+        \item Aggregate welfare over that range: about 0.14\%--0.175\% in my solutions. Over $[1.5,12]$:
+              0.094\%--0.213\%.
+      \end{itemize}
+      \begin{alertblock}{So}
+        \footnotesize We need counterfactuals as a \emph{function} of $\nu$, weighted by the estimate's sampling distribution.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \source{CDP (2019), footnote 52 and Section 4; $\hat\nu$ and s.e.\ from the authors' estimation code, ported to Python (reproduces 5.3436).}
+\end{frame}
+\note{The migration elasticity, nu, is estimated by the authors with a GMM method adapted from Artuc, Chaudhuri and McLaren, on six sector groups, and the estimate is 5.3436. I ran the authors' estimation code, in a Python port that reproduces their point estimate, and it gives a standard error of 3.13. So the t-statistic is about 1.7. The curve is the normal sampling distribution. Three things to read off. One, the left tail crosses zero: 4.4 percent of the mass is at values where the model is not defined. Two, the 95 percent interval runs from about minus 0.8 to 11.5, so the data are compatible with workers anywhere from very mobile to more than twice as sticky as the point estimate. Three, the authors' own robustness check in footnote 52 uses nu from 3 to 5.34, which is the black bracket: a narrow range, and only below the point estimate. They conclude that aggregate welfare is very robust to nu; in my exact solutions it moves from about 0.139 percent to 0.175 percent over that bracket, which is in the same ballpark, but over my wider range from 1.5 to 12 it moves from 0.094 to 0.213 percent. The blue triangles are the 12 values I solved. I truncate the window to 1.5 to 12, which cuts off 12.6 percent of the normal's mass; the lower end is where the solver is hardest. The conclusion at the bottom: instead of one number, I want counterfactuals as a function of nu.}
+
+% ---------- 8. Why a grid ----------
+\begin{frame}[label=slwhygrid]{Why a grid in $\nu$, and not a Monte Carlo or a local derivative}
+  \appbuttons{\appbtn{appinterp}{A8 Interpolation}\appbtn{appse}{A9 Standard errors}}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \small
+      \begin{tabular}{@{}L{2.3cm}L{3.0cm}L{3.3cm}@{}}
+        \toprule
+        \textbf{Approach} & \textbf{Cost} & \textbf{Weakness}\\
+        \midrule
+        Monte Carlo over $\nu$ & Thousands of solves at 1--4 hours each & Infeasible\\[3pt]
+        Delta method at $\hat\nu$ & One derivative, so two or three solves & Local; $\text{s.e.}=3.13$ is large relative to the curvature\\[3pt]
+        \textbf{Grid $+$ interpolation} & \textbf{12 solves (plus 4 for $\lambda$)} & Interpolation error, which I can measure\\
+        \bottomrule
+      \end{tabular}
+      \vspace{4pt}\par
+      \footnotesize The interpolation is a monotone cubic (PCHIP) in $1/\nu$ through the 12 solutions, used only inside
+      $[1.5,12]$. It lets me apply \emph{both} the delta method and a global (truncated-normal) propagation to the same
+      solves. Leave-one-out error: at most $0.25\%$ for aggregate welfare; up to $10\%$ (transition) and $26\%$ (long run) for the share of losing markets.
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{block}{The 12 values of $\nu$}
+        \footnotesize
+        1.5, 2.0, 2.5, 3.2 \hfill {\scriptsize low end}\\
+        3.89, 4.18, 4.2, 4.42 \hfill {\scriptsize near $\hat\nu$}\\
+        \textbf{5.3436} \hfill {\scriptsize $\hat\nu$}\\
+        7, 9, 12 \hfill {\scriptsize high end}
+      \end{block}
+      \begin{block}{Window $[1.5,12]$}
+        \footnotesize Spans 1.2 s.e.\ below $\hat\nu$ and 2.1 above. It removes 12.6\% of the normal's mass.
+        Below 1.5 I did not solve.
+      \end{block}
+      \inwords{Solve at a handful of $\nu$ values, then join the dots smoothly. The curve stands in for the solver.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Why a grid. The cleanest way to put a standard error on a counterfactual is to draw nu many times from its sampling distribution, solve the model each time, and look at the spread. That is infeasible here, because one exact solve takes about 45 minutes in the best case and hours when several run at once; thousands of draws is out of the question. The second option is the delta method: compute the derivative of the statistic with respect to nu at the estimate and multiply by 3.13. That needs only two or three solves, but it is local, and with a standard error this large relative to the curvature, a straight-line approximation is questionable, especially for threshold statistics such as the count of losing markets. So I solve on a grid, interpolate smoothly in one over nu, which is how nu enters the equations, and treat the curve as a cheap stand-in for the solver. The cost is interpolation error, but I can measure that by leaving each interior grid point out and predicting it from the rest: at most a quarter of a percent for aggregate welfare, and up to ten percent over the transition and twenty-six percent in the long run for the share of losing markets. Once I have the curve I can apply both the delta method and a global method to the same 12 solves, which lets me show where the local method fails. Why these 12 values: a spread across the window, extra points around the estimate, and the low end where the problem is hardest. Four points between 3.9 and 4.4 are partly stepping stones of the continuation I describe later.}
+
+% ---------- 9. Why spatial ----------
+\begin{frame}[label=slwhyspatial]{Why a spatial margin: one $\nu$ prices two different kinds of moves}
+  \appbuttons{\appbtn{appnestedrec}{A3 Nested recursion}}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.4em}
+        \item In CDP a worker chooses among all 1,150 markets with \textbf{one} $\nu$: switching sector
+              at home and moving to another state share the same scale.
+        \item The estimate comes from moves \textbf{across six sector groups}; the model applies it to
+              moves \textbf{across 50 states}.
+        \item The shock is sectoral \emph{and} geographically concentrated (Autor--Dorn--Hanson), so where
+              displaced workers can go matters.
+        \item Non-employment is a market too, so unemployment sits in the same choice.
+      \end{itemize}
+      \begin{alertblock}{The question}
+        \footnotesize If moving across states were stickier than switching sector, would the aggregate
+        gain change, or only who bears the cost?
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{center}
+      \begin{tikzpicture}[x=0.27cm, y=0.27cm]
+        % --- left: logit ---
+        \node[font=\scriptsize\bfseries, text=navy] at (4.5,8.2) {CDP: logit};
+        \foreach \c in {1,...,8} \foreach \r in {1,...,6} \fill[black!10] (\c,\r) rectangle ++(0.88,0.88);
+        \fill[rust] (3,4) rectangle ++(0.88,0.88);
+        \node[font=\tiny, anchor=north, align=center, text=black!70] at (4.5,0.4) {every other market\\priced at one scale $\nu$};
+        % --- right: nested ---
+        \begin{scope}[xshift=3.45cm]
+          \node[font=\scriptsize\bfseries, text=navy] at (4.5,8.2) {Nested logit};
+          \foreach \c in {1,...,8} \foreach \r in {1,...,6} \fill[black!10] (\c,\r) rectangle ++(0.88,0.88);
+          \foreach \r in {1,...,6} \fill[cblue!40] (3,\r) rectangle ++(0.88,0.88);
+          \fill[rust] (3,4) rectangle ++(0.88,0.88);
+          \draw[cblue, thick] (2.9,0.9) rectangle (3.98,6.98);
+          \node[font=\tiny, anchor=north, align=center, text=black!70] at (4.5,0.4) {choose a state first ($\nu_g$),\\then a sector ($\nu_s$)};
+        \end{scope}
+        \node[font=\tiny, rotate=90, text=black!70] at (0,3.9) {sectors};
+        \node[font=\tiny, text=black!70] at (4.5,7.4) {};
+        \node[font=\tiny, anchor=south, text=black!70] at (13.5,6.6) {};
+      \end{tikzpicture}\\[-2pt]
+      {\scriptsize Columns: states. Rows: sectors. Red: the worker's current market.}
+      \end{center}
+      \inwords{A mover from Ohio steel who ends up in a Texas oil job has changed state \emph{and} sector.
+      The logit prices all destinations alike; the nested logit lets the two margins differ.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Why I add a spatial dimension. In CDP's logit, a worker in, say, Ohio manufacturing picks next period's market from all 1,150 with a single taste-shock scale. So changing sector within Ohio and moving to another state are treated as the same kind of decision, scaled by the same nu, differing only through the value of the destination and the moving cost. Two issues. First, the elasticity is estimated from moves across six sector groups and then applied to moves across states, so the geographic margin is in effect assumed. Second, the China shock is both sectoral and geographic: it hit manufacturing, and manufacturing is geographically concentrated, as the Autor--Dorn--Hanson work shows, so the question of where displaced workers can go is central to who bears the cost. The picture on the right is the intuition. Each cell is a market; columns are states; rows are sectors; the red cell is the worker. In the logit every other cell is substituted for alike. In the nested logit the worker first chooses a column, a state, and then a row within it, and the two stages can have different scales. I come back to this in part four. For your own background, note that non-employment is one of the 23 sectors in every state, so a worker losing a job can move to the non-employment row of the same state or elsewhere; the unemployment margin lives in the same choice. This slide is motivation, not a result.}
+
+% ---------- 10. Plan of attack ----------
+\begin{frame}[label=slplan]{Plan of attack: four layers, each answering one objection}
+  \appbuttons{\appbtn{appcontents}{Appendix contents}}
+  \begin{center}
+  \begin{tikzpicture}[node distance=0.42cm and 0.5cm]
+    \node[stage, text width=2.55cm] (a) {\textbf{Inputs}\\authors' data, $\beta=0.99$,\\$\nu$ (and $\lambda$)};
+    \node[stageblue, text width=2.75cm, right=of a] (b) {\textbf{Baseline}\\with the China shock\\{\scriptsize 217,800 unknowns}};
+    \node[stageblue, text width=2.75cm, right=of b] (c) {\textbf{Counterfactual}\\without the shock\\{\scriptsize 217,800 unknowns}};
+    \node[stage, text width=2.7cm, right=of c] (d) {\textbf{Statistics}\\welfare by market,\\employment shares};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \node[stagerust, text width=3.4cm, below=0.85cm of b] (e) {\textbf{16 exact solves}\\12 values of $\nu$, 4 of $\lambda$\\{\scriptsize chained from solved neighbours}};
+    \node[stage, text width=2.6cm, right=0.55cm of e] (f) {\textbf{A curve in $1/\nu$}\\{\scriptsize PCHIP interpolation}};
+    \node[stagerust, text width=3.1cm, right=0.55cm of f] (g) {\textbf{Standard errors}\\{\scriptsize delta method and\\truncated normal}};
+    \draw[arr] (d.south) -- ++(0,-0.42) -| node[lab, pos=0.25, above] {repeat at each $\nu$ and $\lambda$} (e.north east);
+    \draw[arr] (e) -- (f); \draw[arr] (f) -- (g);
+    \node[lab, anchor=south west] at (a.north west) {\textbf{One solve} at a given $\nu$ (and $\lambda$)};
+    \node[lab, anchor=south west] at (e.north west) {\textbf{Across} $\nu$ and $\lambda$};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-2pt}
+  \small
+  \begin{tabular}{@{}L{0.5cm}L{4.4cm}L{8.4cm}@{}}
+    \textcolor{rust}{\textbf{1}} & Exact solution & Is the published answer numerically accurate? \\
+    \textcolor{rust}{\textbf{2}} & $\nu$ grid and standard errors & How much does the answer depend on the one parameter that is estimated imprecisely? \\
+    \textcolor{rust}{\textbf{3}} & Nested logit, $\lambda$ & Does it matter that moves across states and across sectors are priced alike? \\
+    \textcolor{rust}{\textbf{4}} & State-flow estimate (IPUMS) & Can public data pin down the geographic elasticity? \emph{(No; last slide.)} \\
+  \end{tabular}
+\end{frame}
+\note{This diagram is the map of everything I did; I will come back to it as a recap. Top row: one solve. I take the authors' data, the discount factor, and a value of nu, and optionally the nesting parameter lambda. I solve the baseline, the economy with the China shock, then the counterfactual, the economy without it, each of which is a system with 217,800 unknowns, and I compute statistics such as welfare in each labor market. Bottom row: I repeat that at 16 settings, 12 values of nu plus 4 values of lambda at the estimated nu. I chain the solves, each starting from a neighbour already solved, because jumping straight to a distant value fails; I explain this in part two. Then I fit a smooth curve in one over nu to each statistic and use it to push the uncertainty in nu through the model, which gives standard errors. The four layers at the bottom each answer a different objection a referee could raise. Layer one: is the published answer numerically accurate? Layer two: how much does it depend on nu? Layer three: does the unrealistic equal treatment of states and sectors matter? Layer four: can we estimate the geographic elasticity directly? The honest answer to the last one is no, and that is the optional slide at the end.}

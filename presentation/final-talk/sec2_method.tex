@@ -1,0 +1,440 @@
+% ======================= PART II. THE COMPUTATION =======================
+
+% ---------- 11. The computational problem ----------
+\begin{frame}[label=slproblem]{The computational problem: find a path of real wages that reproduces itself}
+  \appbuttons{\appbtn{appsystem}{A2 System equations}}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{tikzpicture}[x=1cm, y=1cm]
+        \draw[thick, black!55] (0,0) -- (7.1,0);
+        \foreach \x in {0,1,...,7} \draw[black!55] (\x,-0.08) -- (\x,0.08);
+        \node[font=\tiny, anchor=north, text=black!70] at (0,-0.12) {$t=1$ (2000)};
+        \node[font=\tiny, anchor=north, text=black!70] at (7,-0.12) {$T=200$};
+        % employment forward
+        \draw[arrrust] (0,0.95) -- (7,0.95);
+        \node[lab, text=rust, anchor=south] at (3.5,1.0) {employment $L_t$ moves \textbf{forward}};
+        % values backward
+        \draw[arr] (7,-0.95) -- (0,-0.95);
+        \node[lab, text=navy, anchor=north] at (3.5,-1.0) {values $V_t$ computed \textbf{backward}};
+        % coupling
+        \draw[-{Stealth[length=1.8mm]}, dashed, black!60] (3.4,-0.85) -- (2.45,-0.12);
+        \node[lab, anchor=west] at (3.2,-0.5) {$\mu_t$ uses $V_{t+1}$};
+        \draw[-{Stealth[length=1.8mm]}, dashed, black!60] (2.45,0.12) -- (3.4,0.85);
+        \node[lab, anchor=east] at (2.9,0.5) {$L_{t+1}$ uses $\mu_t$};
+        \node[stage, text width=2.8cm, minimum height=0.6cm, font=\scriptsize, anchor=south west] at (-0.1,1.55) {\textbf{known:} employment in 2000 (data)};
+        \node[stage, text width=2.8cm, minimum height=0.6cm, font=\scriptsize, anchor=north east] at (7.1,-1.6) {\textbf{known:} the long-run steady state};
+      \end{tikzpicture}
+      \vspace{-2pt}
+      \inwords{Where workers go depends on how good tomorrow looks, which depends on where workers go. The forward and backward passes must agree.}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{block}{The unknown and the equation}
+        \footnotesize
+        $x=$ log change in the real wage, by sector, state and quarter:
+        \[ 22\times50\times198=\mathbf{217{,}800}\ \text{numbers.} \]
+        $G(x)$ builds the value path, then employment, then solves the goods markets and returns the
+        implied real wages. Solve $F(x)=\log G(x)-x=0$; stop when $\max|F|<10^{-8}$.
+      \end{block}
+      \begin{alertblock}{Why it is hard}
+        \footnotesize
+        \textbf{Big:} 217,800 unknowns.\\
+        \textbf{Slow:} each call of $G$ needs 198 goods-market solves and a value-path solve: about 15 s.\\
+        \textbf{Accumulating:} values add up over about $1/(1-\beta)=100$ quarters, so a small
+        per-period error becomes a large error in levels.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{This is the problem in one picture. Time runs left to right, from the first quarter, in 2000, to quarter 200. Workers move forward in time: employment in the next quarter comes from this quarter's employment and this quarter's flows. Values are computed backward in time: the value of a market today depends on the value tomorrow. And the flows today depend on tomorrow's value, which is the dashed arrow in the middle. So there is no way to solve forward or backward alone. We know where workers start, and we know the long-run steady state; we need a path that connects them in a self-consistent way. Mathematically I write it as a fixed point in one object: the log change in real wages, by sector, state and quarter. That is 22 sectors times 50 states times 198 quarters, 217,800 numbers. Given a guess for those wages I can compute the value path, then the employment path, then solve the goods markets quarter by quarter, and get the real wages that those imply. Call that map G. A solution is a guess that reproduces itself, and I measure how far a guess is from a solution with the residual, F equals log G of x minus x. Three things make it expensive: it is big; every call of G takes about 15 seconds on my laptop; and values accumulate over about 100 quarters, because the discount factor is 0.99 per quarter, so small per-period errors can pile up. That last one is where the original code runs into trouble.}
+
+% ---------- 12. One evaluation of G ----------
+\begin{frame}[label=slevalG]{One evaluation of $G$: what the computer does with a guess $x$}
+  \appbuttons{\appbtn{appsystem}{A2 System equations}\appbtn{appsolver}{A5 Solver settings}}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm, y=1cm]
+    \node[stage, text width=3.5cm] (s1) at (2.0,0)   {\textcolor{rust}{\textbf{1}}\ \textbf{Guess $x$}\\217,800 log real wages};
+    \node[stage, text width=3.5cm] (s2) at (7.0,0)   {\textcolor{rust}{\textbf{2}}\ \textbf{Convert}\\$\exp(x/\nu)$ in every market};
+    \node[stage, text width=3.5cm] (s3) at (12.0,0)  {\textcolor{rust}{\textbf{3}}\ \textbf{Value path, exactly}\\backward sweep; 2,300 unknowns};
+    \node[stage, text width=3.5cm] (s4) at (12.0,-2.0) {\textcolor{rust}{\textbf{4}}\ \textbf{Move workers forward}\\employment by market and quarter};
+    \node[stage, text width=3.5cm] (s5) at (7.0,-2.0)  {\textcolor{rust}{\textbf{5}}\ \textbf{Goods markets}\\198 quarters, 1,137 wages each};
+    \node[stage, text width=3.5cm] (s6) at (2.0,-2.0)  {\textcolor{rust}{\textbf{6}}\ \textbf{Implied real wages}\\this is $G(x)$};
+    \draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4); \draw[arr] (s4) -- (s5); \draw[arr] (s5) -- (s6);
+    \begin{scope}[on background layer]
+      \node[draw=black!55, dashed, rounded corners=4pt, fit=(s1)(s2)(s3)(s4)(s5)(s6), inner sep=8pt, fill=black!2] (gbox) {};
+    \end{scope}
+    \node[font=\scriptsize\bfseries, text=black!60, anchor=south east] at (gbox.north east) {$G$: one evaluation, about 15 s};
+    \node[stagerust, text width=10.3cm] (nk) at (7.0,-4.45) {\textbf{Newton--Krylov (the outer loop)}\\compare $G(x)$ with $x$: residual $F(x)=\log G(x)-x$. Choose the next $x$.\\
+          About 90 evaluations of $G$ per path; stop when $\max|F|<10^{-8}$.};
+    \draw[arrrust] (s6.south) -- (s6.south |- nk.north);
+    \draw[arrrust] (nk.west) -- ++(-1.5,0) |- node[lab, pos=0.25, left, text=rust] {new $x$} (s1.west);
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-4pt}
+  {\footnotesize Counterfactual: the baseline is solved first; its mobility matrices are then held fixed, so step 3 is a plain backward sweep with no unknowns.}
+\end{frame}
+\note{This is one evaluation of the map G, the thing the solver calls over and over, at about 15 seconds each. Step one: a guess for the log real wages in every market and quarter. Step two: convert to the quantity that enters the values, the exponential of x over nu. Step three: compute the path of workers' values. In the baseline this is itself a small fixed-point problem, because the flow at time t depends on the value at t plus one and vice versa, which I solve exactly by shooting: I show on the next slides that it reduces to 2,300 unknowns. Step four: move workers forward from the initial mobility matrix to get employment by market and quarter. Step five: in each of the 198 quarters, solve the goods markets, which means finding the 1,137 wages at which supply and demand clear in the 50 states and 37 countries, given where workers are. Step six: the real wages that result. That is G of x. The solver then compares G of x with x. If they differ, the Newton--Krylov outer loop chooses a new x. The bottom box is the outer loop: it calls G about 90 times for each path, once to start, a few times to take steps, and mostly to probe how the residual responds to small changes in x. Counterfactual note: I solve the baseline first, keep its mobility matrices fixed, and then the counterfactual value path is a plain backward sweep with no unknowns.}
+
+% ---------- 13. The authors' algorithm vs ours ----------
+\begin{frame}[label=slauthalg]{The authors' algorithm alternates between two blocks; ours removes one}
+  \appbuttons{\appbtn{appauthalg}{A4 Authors' algorithm}}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \centering\footnotesize\textbf{Authors' code (the replication)}\\[3pt]
+      \begin{tikzpicture}[node distance=0.26cm]
+        \node[stage, text width=5.7cm] (a1) {\textcolor{rust}{\textbf 1}\ Guess the value path $V$};
+        \node[stage, text width=5.7cm, below=of a1] (a2) {\textcolor{rust}{\textbf 2}\ Move workers forward with $V$};
+        \node[stagerust, text width=5.7cm, below=of a2] (a3) {\textcolor{rust}{\textbf 3}\ Each quarter: damped wage iteration (5\% steps)\\{\scriptsize stop when $\sum(\text{step})^2<10^{-7}$}};
+        \node[stage, text width=5.7cm, below=of a3] (a4) {\textcolor{rust}{\textbf 4}\ Implied values $V'$ from real wages};
+        \node[stagerust, text width=5.7cm, below=of a4] (a5) {\textcolor{rust}{\textbf 5}\ $V\leftarrow 0.5V+0.5V'$\\{\scriptsize stop when $\max|V-V'|<10^{-3}$}};
+        \foreach \i/\j in {a1/a2,a2/a3,a3/a4,a4/a5} \draw[arr] (\i) -- (\j);
+        \draw[arr] (a5.west) -- ++(-0.3,0) |- (a1.west);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering\footnotesize\textbf{This work}\\[3pt]
+      \begin{tikzpicture}[node distance=0.26cm]
+        \node[stageblue, text width=5.7cm] (b1) {\textcolor{rust}{\textbf 1}\ Guess real wages $x$ (the only unknown)};
+        \node[stageblue, text width=5.7cm, below=of b1] (b2) {\textcolor{rust}{\textbf 2}\ Value path solved exactly\\{\scriptsize to $10^{-12}$, given $x$}};
+        \node[stageblue, text width=5.7cm, below=of b2] (b3) {\textcolor{rust}{\textbf 3}\ Move workers; goods markets in every quarter\\{\scriptsize solved to $10^{-12}$}};
+        \node[stageblue, text width=5.7cm, below=of b3] (b4) {\textcolor{rust}{\textbf 4}\ Residual $F(x)=\log G(x)-x$};
+        \node[stageblue, text width=5.7cm, below=of b4] (b5) {\textcolor{rust}{\textbf 5}\ Newton--Krylov step for $x$\\{\scriptsize stop when $\max|F|<10^{-8}$}};
+        \foreach \i/\j in {b1/b2,b2/b3,b3/b4,b4/b5} \draw[arr] (\i) -- (\j);
+        \draw[arr] (b5.east) -- ++(0.3,0) |- (b1.east);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{-1pt}
+  {\scriptsize\textcolor{rust}{Red boxes}: stopping rules that do not measure the equations' residual.}
+\end{frame}
+\note{Left: the replication code as the authors wrote it. They treat values and wages as two separate unknowns and alternate. Guess a value path. Use it to move workers forward. In each quarter, solve the goods markets by a damped iteration: each step moves 5 percent of the gap, and the loop stops when the sum of squared steps is below ten to the minus seven. From the resulting wages compute a new value path, average it half-and-half with the old one, and stop when the largest gap is below ten to the minus three. Two red boxes are the problem: neither rule measures how far the equations are from being satisfied. A small sum of squared steps with 5 percent damping does not mean the equations are nearly solved, and a gap of one thousandth in the per-period value ratio says little about the level of values, which pile up over a hundred quarters. Right: what I do. I eliminate the values exactly: for any guess of real wages, I compute the value path to ten to the minus twelve. That leaves one unknown, the real wages. I solve the goods markets to ten to the minus twelve as well. Then I compute the residual of the whole system, and a Newton--Krylov step changes the guess. The stopping rule is the actual residual, ten to the minus eight. One unknown, tight inner solves, and a stopping rule that means what it says.}
+
+% ---------- 14. What loose rules leave behind ----------
+\begin{frame}[label=sltolerances]{What the authors' stopping rules leave behind: errors far above the tolerance}
+  \appbuttons{\appbtn{appauthalg}{A4 Authors' algorithm}}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      {\footnotesize Error in the authors' saved counterfactual value path, by period (at their own real wages; $\hat\nu$)}\\[2pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=5.0cm, ymode=log, xlabel={period $t$ (quarters from 2000)}, ylabel={max error in $V_t$}, xmin=0, xmax=205, ymin=5e-7, ymax=0.4,
+                     ytick={1e-6,1e-5,1e-4,1e-3,1e-2,1e-1}, tick label style={/pgf/number format/fixed}, clip=false, yticklabel style={/pgf/number format/.cd}]
+          \draw[rust, thick] (axis cs:0,1e-3) -- (axis cs:205,1e-3);
+          \node[anchor=south east, font=\tiny, text=rust] at (axis cs:204,1.15e-3) {authors' stopping tolerance, $10^{-3}$};
+          \addplot[navy, mark=*, mark size=1.6pt] table[x=t, y=err, col sep=comma] {data/valerr.csv};
+          \node[anchor=west, font=\tiny, text=navy] at (axis cs:8,0.085) {0.085 in period 2};
+          \node[anchor=west, font=\tiny, text=navy] at (axis cs:16,0.0075) {$6.5\times10^{-3}$ at $t=12$};
+          \node[anchor=north west, font=\tiny, text=navy] at (axis cs:100,3e-4) {$3.5\times10^{-4}$};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{block}{Measured at $\hat\nu=5.3436$}
+        \footnotesize
+        \begin{tabular}{@{}p{2.5cm}p{2.5cm}@{}}
+          \stat{0.085}{value-path error in period 2 (tolerance: $10^{-3}$)} &
+          \stat{$1.6\times10^{-3}$}{largest real-wage error, all 198 quarters}\\[4pt]
+          \stat{18\%}{of cells where the error exceeds the change itself} &
+          \stat{$1.15\times10^{-3}$}{wage residual at their tolerance $10^{-7}$}
+        \end{tabular}
+      \end{block}
+      \inwords{Their loop stops when each period's update is small. But values add up, so the level can still be off by 0.1.}
+    \end{column}
+  \end{columns}
+  \source{My exact solution vs.\ the authors' saved \texttt{Counterfactual\_economy.mat}; accuracy checks in the replication package.}
+\end{frame}
+\note{This is the evidence that the stopping rules are too loose. I took the authors' own saved counterfactual real wages, and computed the exact value path that those wages imply, by a backward recursion in levels. That path satisfies the equations to ten to the minus fourteen. Then I compared it with the value path the authors saved. The dots show the largest difference between the two, period by period, on a log scale. In period two it is 0.085, which is 85 times the tolerance of 0.001 where their loop stops. It falls over time, and by the last period it is tiny, but through the early periods, which matter most for welfare, it stays far above the tolerance. The rust line is their tolerance. The right-hand numbers: the largest real-wage error across all 198 quarters is 1.6 times ten to the minus three; the median error is tiny, two times ten to the minus six, but the median change we are trying to measure in a quarter is only 5.7 times ten to the minus six, so in 18 percent of the cells the error exceeds the change itself. And the wage solver's tolerance of ten to the minus seven on the sum of squared steps leaves the equations still off by 1.15 times ten to the minus three. Caveat I should state myself: this does not mean the headline is wrong; at the estimated nu the aggregate welfare number moves from 0.172 to 0.175 percent. What it means is that the digits behind that number, and anything that counts above or below zero, are less safe than the authors' tolerances suggest.}
+
+% ---------- 15. Newton vs damped ----------
+\begin{frame}{Why not just iterate longer? Damped iteration crawls; Newton jumps}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      {\footnotesize Toy problem: two unknowns whose Jacobian has eigenvalues $-25$ and $-0.83$ (the range I measured in the wage problem). Damped iteration uses 5\% steps as in the authors' code.}\\[2pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=5.0cm, ymode=log, xlabel={iteration}, ylabel={largest residual}, xmin=0, xmax=60, ymin=1e-12, ymax=100,
+                     ytick={1e-12,1e-9,1e-6,1e-3,1}, clip=false]
+          \addplot[rust, no marks] table[x=k, y=damped, col sep=comma] {data/toy_damped.csv};
+          \addplot[cblue, mark=*, mark size=1.6pt] table[x=k, y=newton, col sep=comma] {data/toy_newton.csv};
+          \node[anchor=south east, font=\tiny, text=rust] at (axis cs:60,0.9) {damped iteration: 0.07 after 60 steps};
+          \node[anchor=west, font=\tiny, text=cblue] at (axis cs:4.5,2e-9) {Newton: below $10^{-8}$ after 3 steps};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.45em}
+        \item A damped step shrinks the error in each direction by a \textbf{fixed factor}. With 5\% steps the
+              ``fast'' direction shrinks by 4 each step, but the ``slow'' one only by $0.96$.
+        \item The slowest direction sets the pace: dozens to hundreds of iterations, and it can stall.
+        \item \textbf{Newton} uses the local slope, so near the answer it roughly doubles the number of
+              correct digits each step.
+        \item In the real model, at $\nu=2.2$ the authors' iteration plateaus near $4\times10^{-3}$; Anderson
+              acceleration (memory 8) reaches only $2$--$3\times10^{-3}$.
+      \end{itemize}
+      \begin{alertblock}{Illustration, not the model}
+        \footnotesize The toy shows the mechanism. The CDP system has 217,800 unknowns.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Natural question: instead of a new method, why not run the authors' loop for longer? The toy on the left shows why not. It has two unknowns whose sensitivity, the Jacobian, has eigenvalues of minus 25 and minus 0.83; those are about the range I measured for the wage problem in the real model. A damped iteration moves 5 percent of the gap each step. In the direction with eigenvalue minus 25, the error shrinks by a factor of four per step, which is fast. In the direction with eigenvalue minus 0.83 it shrinks by a factor of only 0.96 per step. The slow direction sets the pace, so after 60 iterations the residual is still 0.07. Newton's method uses the slope itself, and near the answer it roughly doubles the number of correct digits at each step: below ten to the minus nine after three steps. In the real model I saw the same thing: at nu of 2.2, the authors' iteration flattened out near 4 times ten to the minus three, and Anderson acceleration, a standard trick, only got it to 2 to 3 times ten to the minus three. Running longer does not fix a map whose slow directions barely shrink. Be clear about what the toy is: an illustration of the mechanism, not a computation of the CDP model, and I have not computed the actual spectrum of the real Jacobian.}
+
+% ---------- 16. Newton-Krylov in three steps ----------
+\begin{frame}[label=slnk]{Newton--Krylov in three steps}
+  \appbuttons{\appbtn{appsolver}{A5 Solver settings}\appbtn{appgloss}{A1 Glossary}}
+  \begin{columns}[T]
+    \begin{column}{0.32\textwidth}
+      \begin{block}{1. Newton}
+        \footnotesize Near a guess $x$ replace $F$ by its tangent and jump to where the tangent hits zero:
+        \[ J\,d=-F(x),\qquad x\leftarrow x+d \]
+        $J$ is the Jacobian: how each residual moves when each unknown moves.
+      \end{block}
+      \begin{center}
+      \begin{tikzpicture}
+        \begin{axis}[width=\linewidth, height=3.1cm, tick label style={font=\tiny}, axis lines=left, xmin=0.8, xmax=2.3, ymin=-0.6, ymax=1.6,
+                     xtick={1.5,2}, xticklabels={$x_1$,$x_0$}, ytick=\empty, clip=false]
+          \addplot[navy, thick, domain=0.8:2.25, samples=40, no marks] {0.5*x^2-1};
+          \addplot[rust, thick, domain=1.45:2.2, samples=2, no marks] {2*(x-2)+1};
+          \addplot[only marks, mark=*, mark size=1.6pt, rust] coordinates {(2,1) (1.5,0)};
+          \addplot[black!40, thin, dashed, no marks] coordinates {(2,0) (2,1)};
+        \end{axis}
+      \end{tikzpicture}
+      \end{center}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{2. Matrix-free}
+        \footnotesize \textbf{Obstacle:} $J$ has $217{,}800^2\approx4.7\times10^{10}$ entries: 380 GB. Building it
+        takes 217,800 evaluations of $G$, about \textbf{38 days}, and we need a new one every step.\\[3pt]
+        \textbf{Idea:} Newton only needs $J$ \emph{times a vector}. Measure it by nudging $x$:
+        \[ Jv\approx\frac{F(x+\varepsilon v)-F(x)}{\varepsilon} \]
+        One product costs \textbf{one extra evaluation of $G$} (about 15 s).
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{3. Krylov}
+        \footnotesize Start from $r=-F$. Form $r,\;Jr,\;J^2r,\dots$ with products from step 2. Their span after $k$
+        products is the \emph{Krylov subspace}. GMRES picks the $d$ in it that leaves the smallest error in
+        $Jd=-F$.\\[3pt]
+        If $J$ has only a few ``hard'' directions, a few dozen products suffice, not 217,800.\\[3pt]
+        \textbf{Inexact Newton:} early steps are solved roughly; late steps carefully.
+      \end{block}
+      \inwords{Do not write down the giant matrix. Measure how the model responds to a few well-chosen nudges.}
+    \end{column}
+  \end{columns}
+  \source{Kelley (1995); Knoll and Keyes (2004); Saad and Schultz (1986). Ours: scipy \texttt{newton\_krylov}, LGMRES, relative nudge $10^{-4}$.}
+\end{frame}
+\note{This is the method, built in three steps, with no assumed background. Step one, Newton: if you want to solve F of x equals zero, approximate F near your guess by its tangent line and jump to where the tangent crosses zero. The little picture shows it: from x zero the tangent hits the axis at x one, which is already close to the root. In many dimensions the tangent is the Jacobian, the matrix of how each residual changes with each unknown, and the jump solves J d equals minus F. Step two, the obstacle: the Jacobian here has 217,800 times 217,800 entries, about 47 billion numbers, 380 gigabytes. Building it column by column would take 217,800 evaluations of G, at 15 seconds each, about 38 days, for one Jacobian, and Newton needs a fresh one each step. The idea is that Newton never needs the matrix itself, only its product with a vector, and you can measure a product by nudging the guess in that direction and seeing how the residual responds: one extra evaluation of G. This is why it is called Jacobian-free. Step three, Krylov: you start from the current residual, then apply the Jacobian to it, then apply it again, and so on. The vectors you get span a small subspace. GMRES finds the best answer to the Newton equation inside that subspace. After k products you have the best k-dimensional answer, and if the Jacobian has only a few hard directions, a few dozen products are enough. That is the bet Newton--Krylov makes, and in our case it pays. Finally, inexact Newton: early in the solve there is no point in solving each Newton equation precisely; near the answer precision is what delivers the fast final convergence. Honest caveat: I have not computed the actual spectrum of the Jacobian, so I cannot tell you why Krylov converges so quickly here; the evidence is the convergence itself.}
+
+% ---------- 17. Our solver ----------
+\begin{frame}[label=sloursolver]{Our solver: one outer Newton--Krylov loop, every inner solve much tighter}
+  \appbuttons{\appbtn{appsolver}{A5 Solver settings}}
+  \begin{columns}[T]
+    \begin{column}{0.64\textwidth}
+      \footnotesize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}L{2.5cm}L{1.35cm}L{3.3cm}L{1.0cm}@{}}
+        \toprule
+        \textbf{Level} & \textbf{Unknowns} & \textbf{Method} & \textbf{Stops at}\\
+        \midrule
+        1. Real-wage path (outer) & 217,800 & Newton--Krylov, LGMRES, matrix-free & $|F|<10^{-8}$\\[2pt]
+        2. Baseline value path & 2,300 & Newton with analytic Jacobian, chord steps, Broyden updates & $10^{-12}$\\[2pt]
+        2b. Counterfactual value path & none & Explicit backward sweep; terminal state iterated & $10^{-15}$\\[2pt]
+        3. Goods markets, each of 198 quarters & 1,137 & Broyden/chord with a persistent inverse Jacobian & $10^{-12}$\\[2pt]
+        4. Prices and expenditure inside each goods-market evaluation & by sector and location & Fixed-point iteration & $10^{-14}$\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \begin{block}{Design choices}
+        \footnotesize
+        \textbf{Eliminate values exactly.} For any guess of wages the value path is computed to $10^{-12}$, so the
+        outer loop has one unknown.\\[3pt]
+        \textbf{Tight inner solves.} A finite-difference product divides a difference by $\varepsilon=10^{-4}$, so noise is magnified about $10^{4}$ times; $10^{-12}$ inside leaves about $10^{-8}$ in the products. (My reasoning; I did not test a looser inner tolerance.)
+      \end{block}
+      \inwords{Many small, exact solves sit inside one large, tolerant outer solve.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{This table is the structure of the code, as layers. The outer loop, level one, is the Newton--Krylov solve on the real-wage path: 217,800 unknowns, stopping when the largest residual is below ten to the minus eight. Inside every evaluation of that loop are smaller solves, each run to a much tighter tolerance. Level two: the baseline value path. I showed that values and mobility are coupled backward and forward in time; I use a trick called shooting: multiply the period ratios together, which turns the problem into a backward sweep that needs only two unknown vectors of 1,150 numbers, 2,300 in all. Newton on those is cheap because I can differentiate the sweep analytically, keep the inverse of the Jacobian between evaluations, and update it with Broyden's formula. The counterfactual value path, 2b, needs no unknowns at all: it is a backward sweep with the baseline's mobility matrices held fixed. Level three: the goods markets, 1,137 wages per quarter, using a Broyden-type solver with an inverse Jacobian kept across quarters and across evaluations. Level four: price indexes and expenditure inside each goods-market step. The reason for the tightness is on the right: finite-difference products subtract two nearly equal numbers and divide by a small number, about ten to the minus four here, so any noise in the output is magnified by about ten thousand. The inner solves are the noise, so I run them to about ten to the minus twelve, which leaves about ten to the minus eight in the products. I want to be straight that this is my reasoning about how the method works, not an experiment.}
+
+% ---------- 18. Convergence ----------
+\begin{frame}[label=slconv]{Convergence at $\hat\nu$: four Newton steps in the baseline, three in the counterfactual}
+  \appbuttons{\appbtn{applogit}{A6 All logit solves}}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      {\footnotesize Baseline: residual $\max|F|$ at each of 96 evaluations}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=4.5cm, ymode=log, xlabel={evaluation of $G$}, ylabel={residual}, xmin=0, xmax=100, ymin=3e-11, ymax=2e-2,
+                     ytick={1e-10,1e-8,1e-6,1e-4,1e-2}, clip=false]
+          \draw[rust, thick] (axis cs:0,1e-8) -- (axis cs:100,1e-8);
+          \node[anchor=south west, font=\tiny, text=rust] at (axis cs:2,1.4e-8) {tolerance $10^{-8}$};
+          \addplot[only marks, mark=*, mark size=0.9pt, black!35, restrict expr to domain={\thisrow{iterate}}{0:0}] table[x=k, y=resid, col sep=comma] {data/conv_b.csv};
+          \addplot[only marks, mark=*, mark size=2.3pt, cblue, restrict expr to domain={\thisrow{iterate}}{1:1}] table[x=k, y=resid, col sep=comma] {data/conv_b.csv};
+          \node[anchor=west, font=\tiny, text=cblue] at (axis cs:4,2e-3) {authors' answer: $5.4\times10^{-3}$};
+          \node[anchor=east, font=\tiny, text=cblue] at (axis cs:92,8.3e-11) {$8.3\times10^{-11}$};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      {\footnotesize Counterfactual: 90 evaluations}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=4.5cm, ymode=log, xlabel={evaluation of $G$}, ymin=1e-10, ymax=1e-2, xmin=0, xmax=95,
+                     ytick={1e-10,1e-8,1e-6,1e-4,1e-2}, yticklabels={,,,,}, clip=false]
+          \draw[rust, thick] (axis cs:0,1e-8) -- (axis cs:95,1e-8);
+          \addplot[only marks, mark=*, mark size=0.9pt, black!35, restrict expr to domain={\thisrow{iterate}}{0:0}] table[x=k, y=resid, col sep=comma] {data/conv_c.csv};
+          \addplot[only marks, mark=*, mark size=2.3pt, cblue, restrict expr to domain={\thisrow{iterate}}{1:1}] table[x=k, y=resid, col sep=comma] {data/conv_c.csv};
+          \node[anchor=west, font=\tiny, text=cblue] at (axis cs:4,2e-3) {authors' answer: $4.2\times10^{-3}$};
+          \node[anchor=east, font=\tiny, text=cblue] at (axis cs:86,2.1e-10) {$2.1\times10^{-10}$};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \begin{itemize}\scriptsize
+        \setlength{\itemsep}{0.15em}
+        \item \textcolor{cblue}{\textbf{Blue}}: accepted Newton iterates (residual falls by 5$\times$ or more). Baseline: $5.4\!\times\!10^{-3}\to3.7\!\times\!10^{-4}\to1.2\!\times\!10^{-5}\to2.3\!\times\!10^{-8}\to8.3\!\times\!10^{-11}$. \textcolor{black!50}{\textbf{Grey}}: probes at nudged guesses, which is how $J$ is measured; not residuals at the accepted guess.
+        \item 177 of the 186 evaluations at $\hat\nu$ are probes: that is where the time goes. Probes per Newton step grow, 13, 18, 27, 33 (baseline), as the step needs more accuracy.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{alertblock}{Reading the log}
+        \scriptsize The probe/iterate reading follows from how the method works and from the pattern in the logs; I did not instrument the solver.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{This is what the solver does at the estimated nu, from the real logs. Each dot is one evaluation of G and shows the largest residual at that evaluation. Left: the baseline, 96 evaluations. Right: the counterfactual, 90. The blue dots are the successive guesses that the solver accepted, which I identify as the evaluations where the residual drops by a factor of five or more. In the baseline the residual at those guesses is 5.4 times ten to the minus three at the start, that is the authors' answer, then 3.7 times ten to the minus four, 1.2 times ten to the minus five, 2.3 times ten to the minus eight, and finally 8.3 times ten to the minus eleven. Four Newton steps; the counterfactual needs three. This is the near-doubling of correct digits that Newton's method promises. The grey dots are the evaluations in between. They are not residuals at the accepted guesses: they are residuals at nudged guesses, which is how the solver measures how F responds to a nudge, and so builds up the Jacobian-vector products. While the accepted guess is still poor, the nudge barely matters, so the grey dots form a plateau at the same level; when the guess is nearly exact, the nudge dominates and the grey dots sit around ten to the minus five, even though the guess itself is at ten to the minus eight. Of 186 evaluations at the estimated nu, 177 are probes, and that is where the time goes. The number of probes per step grows, 13, 18, 27, 33, as the step demands more accuracy. The red-lined box is a warning about my own reading: the identification of grey as probes and blue as iterates follows from the algorithm and the pattern of the logs, but I did not add instrumentation to the solver to confirm it. The red horizontal line is the stopping tolerance.}
+
+% ---------- 19. Cost ----------
+\begin{frame}[label=slcost]{What it costs: small $\nu$ is harder, and running jobs in parallel slows each one}
+  \appbuttons{\appbtn{applogit}{A6 All logit solves}\appbtn{appnested}{A7 All nested solves}}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      {\footnotesize Evaluations of $G$ per solve (baseline $+$ counterfactual), by $\nu$}\\[2pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=4.6cm, ybar, bar width=7pt, xlabel={$\nu$}, ylabel={evaluations}, xmin=0.5, xmax=13, ymin=0, ymax=420,
+                     xtick={1.5,3.2,5.3436,9,12}, xticklabels={1.5,3.2,5.34,9,12}, clip=false]
+          \addplot[draw=none, fill=cblue!70] coordinates {(1.5,355) (2,269) (3.2,269) (3.8895,224) (4.1796,198) (4.2,199) (4.4194,209) (9,181) (12,105)};
+          \addplot[draw=none, fill=rust] coordinates {(5.3436,186)};
+          \node[anchor=south, font=\tiny, text=navy] at (axis cs:1.5,358) {355};
+          \node[anchor=south, font=\tiny, text=navy] at (axis cs:5.3436,189) {186};
+          \node[anchor=south, font=\tiny, text=navy] at (axis cs:12,108) {105};
+        \end{axis}
+      \end{tikzpicture}\par
+      {\scriptsize Not shown: $\nu=2.5$ and $7$ (restarted from checkpoints, so their counters undercount).}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{block}{Time}
+        \footnotesize
+        \begin{tabular}{@{}p{2.5cm}p{2.5cm}@{}}
+          \stat{15 s}{per evaluation, laptop to itself} &
+          \stat{47 min}{one solve at $\hat\nu$ (186 evaluations)}\\[4pt]
+          \stat{39 s}{per evaluation, four jobs at once} &
+          \stat{11$\tfrac{3}{4}$\,h}{wall time, all 16 points}
+        \end{tabular}
+      \end{block}
+      \begin{itemize}\scriptsize
+        \setlength{\itemsep}{0.15em}
+        \item Four jobs gave only about $1.6\times$ the work of one. I do not know why (memory bandwidth? few performance cores?); I did not test.
+        \item Engineering that mattered: checkpoint after every Newton step; inputs checked before computing; one launcher for the whole grid.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Cost. Left: the number of evaluations of G for a full solve, baseline plus counterfactual, at each value of nu. At the estimated nu, 186. At nu equal to 1.5 it takes 355, almost twice as many, and at nu equal to 12 it takes 105. So small nu, where workers are very mobile and the problem is more nonlinear, needs about three times the work of large nu. That fits the idea that the problem is harder at low nu, though the evaluation counts alone do not prove it. Two grid points, 2.5 and 7, are not shown, because those runs were stopped and resumed from a checkpoint, and the counter only counts evaluations after the restart. On the right: each evaluation takes about 15 seconds when the laptop is running only that job; a full solve at the estimated nu is about 47 minutes; and the 16-point grid took about 11 and three quarter hours of wall time. I had estimated five to six hours, and I was wrong, because I did not allow for contention: running four solves at once, each limited to two threads, raised the time per evaluation from about 15 to about 39 seconds, so four jobs delivered only about one and a half times the work of one. I do not know the cause; I suspect memory bandwidth, or that only some of this laptop's cores are performance cores, but I did not test either idea. On engineering: the solver checkpoints after every Newton step so a stopped run can resume; the launcher checks all inputs before computing, because I once lost a 26-minute solve to a bad file path found at the very end; and one launcher builds the chains, retries failures and prints progress.}
+
+% ---------- 20. Continuation ----------
+\begin{frame}[label=sllownu]{Low $\nu$: jumping straight from $\hat\nu$ failed; walking in steps worked}
+  \appbuttons{\appbtn{applogit}{A6 All logit solves}}
+  \begin{center}
+  \begin{tikzpicture}[x=1cm, y=0.75cm]
+    % log scale: x = 4.9*(ln nu - ln 1.5)/ln(12/1.5)*... map to 0..13.2 cm
+    \pgfmathsetmacro{\sc}{13.2/ln(8)}
+    \draw[thick, black!55] (0,0) -- (13.5,0);
+    \foreach \v/\lbl in {1.5/1.5, 2/2.0, 2.5/2.5, 3.2/3.2, 5.3436/\hat\nu, 7/7, 9/9, 12/12} {
+      \pgfmathsetmacro{\px}{\sc*ln(\v/1.5)}
+      \fill[navy] (\px,0) circle (2.5pt);
+      \node[font=\scriptsize, anchor=north] at (\px,-0.15) {$\lbl$};
+    }
+    \foreach \v in {3.8895,4.1796,4.2,4.4194} {
+      \pgfmathsetmacro{\px}{\sc*ln(\v/1.5)}
+      \fill[navy] (\px,0) circle (1.8pt);
+    }
+    \node[font=\tiny, anchor=north, text=black!70] at ({\sc*ln(4.15/1.5)},-0.15) {3.9--4.4};
+    \pgfmathsetmacro{\xh}{\sc*ln(5.3436/1.5)}  \pgfmathsetmacro{\xa}{\sc*ln(3.2/1.5)} \pgfmathsetmacro{\xb}{\sc*ln(2.5/1.5)} \pgfmathsetmacro{\xc}{\sc*ln(2/1.5)}
+    \pgfmathsetmacro{\xd}{\sc*ln(7/1.5)} \pgfmathsetmacro{\xe}{\sc*ln(9/1.5)} \pgfmathsetmacro{\xf}{\sc*ln(12/1.5)}
+    % successful moves (blue), above
+    \draw[-{Stealth[length=2mm]}, thick, cblue] (\xh,0.12) to[bend right=35] (\xa,0.12);
+    \draw[-{Stealth[length=2mm]}, thick, cblue] (\xa,0.12) to[bend right=40] (\xb,0.12);
+    \draw[-{Stealth[length=2mm]}, thick, cblue] (\xb,0.12) to[bend right=50] (\xc,0.12);
+    \draw[-{Stealth[length=2mm]}, thick, cblue] (\xc,0.12) to[bend right=50] (0,0.12);
+    \draw[-{Stealth[length=2mm]}, thick, cblue] (\xh,0.12) to[bend left=40] (\xd,0.12);
+    \draw[-{Stealth[length=2mm]}, thick, cblue] (\xd,0.12) to[bend left=45] (\xe,0.12);
+    \draw[-{Stealth[length=2mm]}, thick, cblue] (\xe,0.12) to[bend left=45] (\xf,0.12);
+    % failed direct jumps (rust), below
+    \draw[-{Stealth[length=2mm]}, thick, rust, dashed] (\xh,-0.55) to[bend left=30] (\xb,-0.55);
+    \draw[-{Stealth[length=2mm]}, thick, rust, dashed] (\xh,-0.7) to[bend left=38] (\xc,-0.7);
+    \draw[-{Stealth[length=2mm]}, thick, rust, dashed] (\xh,-0.85) to[bend left=45] (0,-0.85);
+    \node[font=\tiny, text=rust, anchor=north] at ({.5*(\xh+\xb)},-1.45) {direct jumps from $\hat\nu$ failed};
+    \node[font=\tiny, text=cblue, anchor=south] at ({.5*(\xh+\xb)},1.2) {walking in steps of about 20--25\% worked};
+    \node[font=\tiny, text=black!70, anchor=south] at ({.5*(\xh+\xf)+0.4},0.85) {upward: each point from the previous one};
+  \end{tikzpicture}
+  \end{center}
+  \vspace{-22pt}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}L{0.8cm}L{5.4cm}@{}}
+        \toprule $\nu$ & \textbf{Start directly from the $\hat\nu$ solution}\\ \midrule
+        3.2 & converged\\
+        2.5 & value solver stalled at $1.7\times10^{-9}$ (needed $10^{-10}$)\\
+        2.0 & failed; I did not read this log closely\\
+        1.5 & stalled at a residual of 89\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \begin{itemize}\scriptsize
+        \setlength{\itemsep}{0.2em}
+        \item \textbf{Hypothesis (untested):} the trial real wages enter as $\exp(x/\nu)$ and $1/\nu$ is 2.1$\times$ larger at 2.5 and 3.6$\times$ larger at 1.5, so a start built for $\hat\nu$ is far from the answer.
+        \item The two failures look different, so one explanation may not cover both.
+        \item A converged point solves the model at that $\nu$ whichever route found it. The route only affects \emph{which} solution; I have not tested uniqueness.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{This slide is about something that went wrong, which is a result too. The line is the log of nu; the dots are the grid points. When I started the solve at nu equal to 2.5 from the solution at the estimated nu, it failed. Specifically it failed inside the value-path solver, not in the outer Newton--Krylov loop. At 3.2 the direct start worked; at 2.5 the shooting solver stalled at a residual of 1.7 times ten to the minus nine, close to the ten to the minus ten it needed; at 2.0 it failed, and I did not read that log closely, so I do not want to say it failed in the same way; and at 1.5 it stalled at a residual of 89, nowhere near. Each failed attempt wasted 15 to 27 minutes. My guess, which I have not tested, is that the trial real wages enter the value solver as the exponential of x over nu, and one over nu is 2.1 times larger at nu equal to 2.5 than at the estimate, and 3.6 times larger at 1.5, so a start built for the estimated nu may be too far from the answer for Newton's method to converge. The two failures look different, so a single explanation may not cover both. The fix, drawn in blue, is continuation: solve at a neighbour, then use its solution as the starting point for the next value of nu. The launcher builds the chains with a rule: a nu at least 0.58 of the estimate starts directly from the estimate; a smaller nu starts from the next larger solved nu; above the estimate each point chains upward. One thing I want to be careful about: a converged point is a valid solution of the model at that nu no matter how I got there, because it passes the residual test. What continuation cannot tell me is whether other solutions exist. That is the uniqueness question, which I have not settled.}
+
+% ---------- 21. Validation ----------
+\begin{frame}[label=slhowknow]{How do we know the solver is right, and what do the checks not show?}
+  \appbuttons{\appbtn{apppackage}{A13 Package}}
+  \begin{columns}[T]
+    \begin{column}{0.64\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}L{4.0cm}L{3.2cm}c@{}}
+        \toprule \textbf{Check} & \textbf{Result} & \\ \midrule
+        Port against the authors' saved real wages (given their employment path) & max difference $1.2\times10^{-14}$ & \pass\\[2pt]
+        Our goods-market solver against their damped solver run to $10^{-13}$ & real wages agree to $10^{-5}$; our residual $<10^{-11}$ & \pass\\[2pt]
+        Their value-update map applied to our exact counterfactual value path & residual below $10^{-12}$ & \pass\\[2pt]
+        Our $\hat\nu$ solution against a separate reference computation & agree to about $10^{-12}$ & \pass\\[2pt]
+        Nested solver at $\lambda=1$ against the plain logit & agree to $10^{-14}$--$10^{-15}$ & \pass\\[2pt]
+        Residual at every grid point & baseline $\le5.8\times10^{-9}$, counterfactual $\le3.6\times10^{-9}$ & \pass\\[2pt]
+        Leave-one-out error of the interpolation & $\le0.25\%$ (welfare); $10\%$ and $26\%$ (losing share, transition and long run) & \pass\\[2pt]
+        \texttt{selftest.py} on a fresh install & reproduces rows 1--3 in about a minute & \pass\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{alertblock}{What the checks do not show}
+        \footnotesize
+        \textbf{The model is right.} We reuse the authors' data and equations; our claim is about numerical accuracy.\\[3pt]
+        \textbf{The solution is unique.} Every start is a neighbour of the authors' answer or of a solved neighbour.\\[3pt]
+        \textbf{Interpolation is safe for threshold statistics} such as the count of losers.\\[3pt]
+        \textbf{The geographic parameter is sensible.} The nested runs show sensitivity, not an estimate.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  {\scriptsize The check I would trust least is the $\hat\nu$ comparison: I wrote both the production run and the reference, so it rules out a slip but not a shared misunderstanding.}
+\end{frame}
+\note{How I know the solver is right, and what that does not prove. Left, the checks. First, the port of the authors' MATLAB code to Python reproduces the authors' saved real wages to ten to the minus fourteen when fed their employment path. Second, my tight goods-market solver agrees with their damped solver when the latter is run to ten to the minus thirteen: the real wages agree to ten to the minus five, which is their solver's own remaining error. Third, applying the authors' value-update formula to my exact counterfactual value path gives the same path back, with a residual below ten to the minus twelve; so I solve their system, and their saved value path is close to its fixed point only by their own loose stopping rule. Fourth, the estimated-nu solution agrees with a separate reference computation to about ten to the minus twelve. Fifth, at lambda equal to one, the nested logit solver reproduces the plain logit to ten to the minus fourteen or better. Sixth, every grid point meets the residual criterion. Seventh, leave-one-out error for the interpolation. Eighth, a self-test shipped in the package reproduces the first rows in under a minute. The red box says what these do not show, and I would say it before anyone asks: we reuse the authors' data and equations, so if they contain a mistake we share it; our claim is about numerical accuracy, not about the economics. I have not shown that the solution is unique; every start is a neighbour of the authors' answer or of a solved neighbour. The interpolation is least reliable for threshold statistics such as the count of losing markets. And the nested logit shows sensitivity, not an estimate. The check I trust least is the estimated-nu comparison, because I wrote both runs.}

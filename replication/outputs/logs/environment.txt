@@ -1,0 +1,8 @@
+date: 2026-11-16T02:25:24Z
+Python 3.13.18
+numpy 2.5.3 scipy 1.18.1 matplotlib 3.11.2 pandas 3.0.5
+h5py: NOT INSTALLED (MATLAB v7.3 files cannot be read)
+CDP_BASELINE_CONST=<supplement>/Baseline_economy_constant_fundamentals.mat
+CDP_BASELINE_TV=inputs/ex1_tv/data/Baseline_economy.mat
+CDP_EX2_CF=inputs/ex2/data/Counterfactual_economy_constant_fundamentals_Example_2.mat
+CDP_EX3_CF=<supplement>/Counterfactual_economy_Example_3.mat

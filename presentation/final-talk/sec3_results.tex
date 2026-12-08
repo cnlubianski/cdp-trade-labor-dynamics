@@ -1,0 +1,352 @@
+% ======================= PART III. RESULTS ACROSS nu =======================
+
+% ---------- 22. What we measure ----------
+\begin{frame}[label=slmeasures]{Results across $\nu$: what we measure at each of the 12 solves}
+  \appbuttons{\appbtn{applogit}{A6 All logit solves}}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}L{3.3cm}L{5.6cm}@{}}
+        \toprule \textbf{Output} & \textbf{Definition}\\ \midrule
+        Aggregate welfare & Welfare change from the China shock in every labor market, averaged with initial employment as weights (\%).\\[3pt]
+        Manufacturing welfare & The same, over the 12 manufacturing sectors only, weighted by initial employment.\\[3pt]
+        Share of markets losing & Share of the 1,150 labor markets whose welfare change is below zero. Two versions: over the whole transition, and comparing steady states (long run).\\[3pt]
+        Worst-hit market & The most negative welfare change among the 1,150.\\[3pt]
+        Manufacturing share & Employment share of manufacturing, and the shock's effect on it in the long run (percentage points).\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{block}{Reading the charts}
+        \footnotesize
+        \textbf{Dots} are exact solutions (residual below $10^{-8}$). \textbf{Lines} are the smooth interpolation in $1/\nu$ through the dots, used for standard errors.\\[3pt]
+        \textbf{Low $\nu$ = mobile workers}: $\beta/\nu$ is large, so flows respond strongly to value differences. \textbf{High $\nu$ = sticky workers}.
+      \end{block}
+      \inwords{Every number is the output of a full 200-quarter solve of the model at one value of $\nu$.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Before the charts, the outputs, so that nobody has to guess what a number means. Aggregate welfare is the paper's headline: for each of the 1,150 labor markets, the welfare change caused by the China shock, averaged using initial employment as weights, in percent. Manufacturing welfare is the same thing over the twelve manufacturing sectors, weighted by employment. The share of markets losing counts how many of the 1,150 markets have a negative welfare change. I report it in two versions, which are two different outputs of the code: one over the whole transition path, which is the paper's measure, and one comparing the two steady states, which is the long-run version. The worst-hit market is the most negative of the 1,150. The manufacturing share is the employment share of manufacturing; the effect is the difference between the economy with the shock and the economy without it, in percentage points, in the long run. On the right, how to read the charts: dots are exact solves, lines are my interpolation in one over nu, which I use for the standard errors. And a reminder of direction: a small nu means workers respond strongly to differences in value, because beta over nu is the elasticity of the flow with respect to relative value; a large nu means sticky workers. Everything that follows should be read with that direction in mind. One caution on labels: the two steady-state and transition versions are my names for two outputs in the code, and I describe them as I understand them from the code and the paper's equation for welfare; I did not re-derive the welfare formula.}
+
+% ---------- 23. Headline at nu-hat ----------
+\begin{frame}[label=slheadline]{At the estimated $\nu$, the headline survives; the count of losers moves}
+  \appbuttons{\appbtn{applogit}{A6 All logit solves}}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      \small
+      \begin{tabular}{@{}L{3.2cm}L{2.0cm}L{2.0cm}@{}}
+        \toprule & \textbf{Authors' path} & \textbf{Exact solution}\\ \midrule
+        Aggregate welfare & 0.172\% & \textbf{0.175\%}\\[3pt]
+        Labor markets losing & 38 & \textbf{42} (3.65\%)\\[3pt]
+        Manufacturing share, long run & $-0.36$ pp & $-0.36$ pp\\
+        \bottomrule
+      \end{tabular}
+      \vspace{6pt}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.25em}
+        \item The \textbf{level} of the headline changes by 0.003 percentage points: the paper's story stands.
+        \item The \textbf{count} changes by 4 markets. A count is a threshold statistic: it jumps when a market crosses zero.
+        \item All 42 losing markets are in manufacturing (checked in the output).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Why the counts differ}
+        \footnotesize
+        The authors' path is accurate to about $10^{-3}$ in values and $10^{-7}$ in wages, but the error in real wages reaches $1.6\times10^{-3}$ in some cells (earlier slide). A market whose welfare change is close to zero can land on either side.\\[3pt]
+        \emph{I did not isolate which markets flipped, so this is the likely mechanism, not a tested one.}
+      \end{block}
+      \inwords{The conclusion ``the China shock raised aggregate welfare by about 0.2\%'' does not depend on solver accuracy. Statements about \emph{who} loses are more delicate.}
+    \end{column}
+  \end{columns}
+  \source{Authors' figures from the paper and the saved solution; exact solution from our $\hat\nu$ run (residuals $8\times10^{-11}$ and $2\times10^{-10}$).}
+\end{frame}
+\note{This is the first comparison. At the estimated nu, the authors' saved solution gives an aggregate welfare gain of 0.172 percent and 38 losing labor markets. Our exact solution gives 0.175 percent and 42. The manufacturing share effect, minus 0.36 percentage points in the long run, matches the paper to the precision it reports. So the headline survives: the level moves by three thousandths of a percentage point. What moves is the count, and that is expected because a count is a threshold statistic: it changes when a market crosses zero, however small the crossing. The right-hand box gives the likely reason, which is the numerical error we measured in the previous section: the authors' real-wage error reaches about one point six times ten to the minus three in some cells. I want to be careful: I did not trace which four markets flipped, so this is a plausible mechanism, not a verified one. One verified fact is that all 42 losing markets are in manufacturing, which I checked directly in the output. The takeaway to say out loud: solver accuracy does not threaten the headline, but statements about who loses should be treated with more care than statements about the total.}
+
+% ---------- 24. Aggregate welfare across nu ----------
+\begin{frame}[label=slaggwelfare]{Aggregate welfare is positive at every $\nu$, but moves by a factor of 2.3}
+  \appbuttons{\appbtn{applogit}{A6 All logit solves}\appbtn{appinterp}{A8 Interpolation}}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=6.3cm, xlabel={migration elasticity $\nu$}, ylabel={aggregate welfare change (\%)}, xmin=1, xmax=12.6, ymin=0.08, ymax=0.23,
+                     xtick={1.5,3,5.3436,7,9,12}, xticklabels={1.5,3,5.34,7,9,12}, ytick={0.1,0.15,0.2}, clip=false]
+          \fill[cblue!10] (axis cs:1.5,0.1069) rectangle (axis cs:12,0.2092);
+          \node[anchor=south west, font=\tiny, text=cblue] at (axis cs:1.6,0.2105) {95\% range from the uncertainty in $\nu$: 0.107 to 0.209};
+          \draw[black!45, dashed] (axis cs:5.3436,0.08) -- (axis cs:5.3436,0.23);
+          \addplot[cblue, no marks] table[x=nu, y=agg_welfare_pct, col sep=comma] {data/pchip_curves.csv};
+          \addplot[only marks, mark=*, mark size=1.9pt, cblue] table[x=nu, y=agg_welfare_pct, col sep=comma] {data/grid_logit.csv};
+          \node[anchor=north west, font=\tiny, text=navy] at (axis cs:5.5,0.172) {$\hat\nu$: 0.175};
+          \node[anchor=west, font=\tiny, text=navy] at (axis cs:1.75,0.0935) {$\nu=1.5$: 0.094};
+          \node[anchor=north, font=\tiny, text=navy] at (axis cs:12,0.2105) {0.213};
+          \draw[rust, thick] (axis cs:3,0.083) -- (axis cs:5.3436,0.083);
+          \node[anchor=west, font=\tiny, text=rust] at (axis cs:5.5,0.083) {authors' range, $[3,5.34]$};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.35em}
+        \item Rises with $\nu$ from 0.094\% to 0.213\%.
+        \item The authors checked $\nu\in[3,5.34]$ (red): about 0.14\% to 0.175\%, a fairly narrow slice.
+        \item Over the plausible range the sign never changes, and the size stays small.
+      \end{itemize}
+      \begin{alertblock}{What I did not do}
+        \footnotesize I did not decompose why welfare rises with $\nu$. The direction is a fact about the 12 solves, not an explanation.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Aggregate welfare across the grid. The horizontal axis is nu, the vertical axis the aggregate welfare change in percent. The dots are the twelve exact solutions; the line is the smooth interpolation through them. The dashed vertical line is the estimate. The light band is the 95 percent range for the statistic when nu is drawn from its sampling distribution, truncated to the window; it runs from 0.107 to 0.209. So the plain reading is: positive at every value, and small. The red bracket along the bottom is the range the authors use in their own robustness check, from 3 to 5.34, where welfare moves from about 0.139 to 0.175 percent on my interpolated curve. Over my wider window it goes from 0.094 at nu equal to 1.5 to 0.213 at nu equal to 12. That is a factor of about two point three. So I would not say the aggregate is stable; I would say it is always positive and always in the tenths of a percent, but its level depends on nu. Notice also the direction: welfare rises with nu, which means it is larger when workers are stickier. I have not decomposed why, and I would not offer an economic story without doing that. The box says so.}
+
+% ---------- 25. Who loses across nu ----------
+\begin{frame}[label=slshareloss]{The share of markets that lose rises steeply with $\nu$, much more in the long run}
+  \appbuttons{\appbtn{applogit}{A6 All logit solves}\appbtn{appinterp}{A8 Interpolation}}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=6.3cm, xlabel={migration elasticity $\nu$}, ylabel={labor markets with a welfare loss (\%)}, xmin=1, xmax=12.8, ymin=0, ymax=17,
+                     xtick={1.5,3,5.3436,7,9,12}, xticklabels={1.5,3,5.34,7,9,12}, ytick={0,5,10,15}, clip=false]
+          \draw[black!45, dashed] (axis cs:5.3436,0) -- (axis cs:5.3436,17);
+          \addplot[rust, no marks] table[x=nu, y=share_loss_ss_pct, col sep=comma] {data/pchip_curves.csv};
+          \addplot[cblue, no marks] table[x=nu, y=share_loss_pct, col sep=comma] {data/pchip_curves.csv};
+          \addplot[only marks, mark=*, mark size=1.9pt, rust] table[x=nu, y=share_loss_ss_pct, col sep=comma] {data/grid_logit.csv};
+          \addplot[only marks, mark=*, mark size=1.9pt, cblue] table[x=nu, y=share_loss_pct, col sep=comma] {data/grid_logit.csv};
+          \node[anchor=south east, font=\scriptsize, text=rust] at (axis cs:8.2,12.2) {long run (steady states)};
+          \node[anchor=north east, font=\scriptsize, text=cblue] at (axis cs:12.6,7.3) {whole transition};
+          \node[anchor=south west, font=\tiny, text=navy] at (axis cs:5.5,0.4) {$\hat\nu$: 3.65\% and 4.96\%};
+          \node[anchor=south west, font=\tiny, text=cblue] at (axis cs:1.1,2.4) {1.7};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.35em}
+        \item Whole transition: 1.7\% of markets lose at $\nu=1.5$, 3.65\% at $\hat\nu$, 9.0\% at $\nu=12$ (19 to 104 markets).
+        \item Long run: 0.35\% to 15.6\% (4 to 179 markets).
+        \item The lines cross near $\nu\approx3.9$: below it more markets lose \emph{along the path}; above it, more lose \emph{in the long run}.
+      \end{itemize}
+      \inwords{When workers are sticky, losers stay losers. When they are mobile, the damage is mostly temporary.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Now who loses. Two lines, because there are two versions of the question. The blue line is the share of the 1,150 labor markets with a welfare loss over the whole transition; the red line is the same share when comparing the two steady states. At nu equal to 1.5, only 1.7 percent of markets lose over the transition, about 19 markets, and 0.35 percent in the long run, 4 markets. At the estimate, 3.65 and 4.96 percent. At nu equal to 12, 9.0 percent over the transition and 15.6 percent in the long run, which is 104 and 179 markets. So the number of losers rises by a factor of five to forty-five across the window, depending on which version you read. That is a much bigger sensitivity than the aggregate, and it is the heart of the talk: the total is robust in sign, the distribution is not. The lines cross at about 3.9: below that, more markets lose during the adjustment than in the long run, because mobile workers recover; above it, more lose in the long run, because sticky workers do not. The plain-language summary in the box is my interpretation of that pattern, consistent with the direction of beta over nu, but I have not tested it with a separate experiment.}
+
+% ---------- 26. Distribution of welfare changes ----------
+\begin{frame}[label=sltail]{The left tail of the distribution thickens as $\nu$ rises}
+  \appbuttons{\appbtn{apphist}{A10 Histograms}}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      {\footnotesize Share of the 1,150 markets with welfare change below $x\le0$}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, width=7.2cm, height=6.1cm, xlabel={welfare change $x$ (\%)}, ylabel={share of markets below $x$ (\%)}, xmin=-1.6, xmax=0, ymin=0, ymax=10,
+                     xtick={-1.5,-1,-0.5,0}, ytick={0,2,4,6,8,10}, clip=false]
+          \addplot[rust, no marks, const plot] table[x=right, y=cum, col sep=comma, restrict expr to domain={\thisrow{right}}{-1.7:0.001}] {data/hist_1.5.csv};
+          \addplot[cblue, no marks, const plot] table[x=right, y=cum, col sep=comma, restrict expr to domain={\thisrow{right}}{-1.7:0.001}] {data/hist_5.3436.csv};
+          \addplot[cgold, no marks, const plot] table[x=right, y=cum, col sep=comma, restrict expr to domain={\thisrow{right}}{-1.7:0.001}] {data/hist_12.csv};
+          \node[anchor=west, font=\scriptsize, text=rust] at (axis cs:0.02,1.65) {$\nu=1.5$: 1.7\%};
+          \node[anchor=west, font=\scriptsize, text=cblue] at (axis cs:0.02,3.65) {$\hat\nu$: 3.7\%};
+          \node[anchor=west, font=\scriptsize, text=black!75] at (axis cs:0.02,9.04) {$\nu=12$: 9.0\%};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.35em}
+        \item The right end of each line, at $x=0$, is the share of markets losing.
+        \item Further left the lines separate: the worst market loses $0.22\%$ ($\nu=1.5$), $0.77\%$ ($\hat\nu$) and $1.53\%$ ($\nu=12$).
+        \item On the gain side nothing much changes: the largest gain is 1.05, 1.01 and 0.64.
+      \end{itemize}
+      \inwords{Raising $\nu$ pushes more markets below zero, and pushes the worst ones further down.}
+    \end{column}
+  \end{columns}
+  \source{Welfare changes of all 1,150 labor markets at each of three solves, in bins of 0.05 percentage points. Histograms in the appendix.}
+\end{frame}
+\note{Instead of a single share, the left tail of the whole distribution. The chart is a cumulative distribution, zoomed on the losses: for each welfare change x on the horizontal axis, the height is the percentage of the 1,150 labor markets with a welfare change below x. I stop the chart at zero, so the right-hand end of each line is the share of markets that lose: 1.7 percent for nu equal to 1.5 in red, 3.7 percent at the estimate in blue, 9.0 percent for nu equal to 12 in gold. Further left the lines separate: at nu equal to 12 there is a long tail down to minus 1.5, at nu equal to 1.5 the tail ends at minus 0.22. On the gain side, which this chart does not show, nothing much changes; the largest gains are 1.05, 1.01 and 0.64. The gold line is also labelled directly because gold alone is hard to tell from the other two for some viewers. For people who prefer histograms, the same data as three histograms are in the appendix. I built the curves from bins of width 0.05, so they are accurate to that resolution.}
+
+% ---------- 27. Strip chart: who loses ----------
+\begin{frame}[label=slwholoses]{Who loses at $\hat\nu$: 42 markets, all in manufacturing, 35 of them in three sectors}
+  \appbuttons{\appbtn{appsector}{A11 By sector}}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[deck, scale only axis, width=6.2cm, height=6.0cm, xlabel={welfare change (\%)}, ylabel={sector row}, xmin=-0.95, xmax=1.1, ymin=-0.7, ymax=22.7,
+                     xtick={-0.5,0,0.5,1}, ytick={0,2,6,10,22}, yticklabels={non-empl.,textiles,row 6,computers,row 22}, clip=false, grid=none]
+          \fill[black!6] (axis cs:-0.95,0.5) rectangle (axis cs:1.1,12.5);
+          \addplot[only marks, mark=*, mark size=0.6pt, cblue!80] table[x=x, y=y, col sep=comma] {data/strip_gain.csv};
+          \addplot[only marks, mark=*, mark size=1.0pt, rust] table[x=x, y=y, col sep=comma] {data/strip_loss.csv};
+          \draw[black!60] (axis cs:0,-0.7) -- (axis cs:0,22.7);
+          \node[font=\tiny, text=black!60, rotate=90, anchor=south] at (axis cs:1.12,6.5) {manufacturing (rows 1--12)};
+          \node[font=\tiny, text=black!60, rotate=90, anchor=south] at (axis cs:1.12,17.5) {other sectors (13--22)};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.35em}
+        \item One dot per state in each sector row: 1,150 dots. \textcolor{rust}{\textbf{Rust}}: welfare below zero.
+        \item Losers by row: textiles 16 of 50 states, row 6 10, computers and electronics 9; 7 more in rows 4, 7, 8, 9 and 12.
+        \item Services and non-employment have no losers at $\hat\nu$.
+        \item \textbf{They are small markets:} the 42 hold 0.23\% of initial employment (2.0\% of manufacturing employment).
+      \end{itemize}
+      \begin{alertblock}{Labels}
+        \scriptsize Sector names come from the index map in the replication code; the paper's appendix table is the authority.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{This is the same 1,150 numbers at the estimated nu, but now organized by sector. The vertical axis is the sector row: row zero is non-employment, rows one to twelve are the manufacturing sectors, in the grey band, and rows thirteen to twenty-two are the others. The horizontal axis is the welfare change in percent. Each dot is one state in one sector, with a little vertical jitter so that dots do not sit on top of each other. Rust dots are losses. All of them are in the manufacturing band: 16 in the textiles row, 10 in row six, 9 in computers and electronics, and 7 more spread over rows four, seven, eight, nine and twelve; that adds up to 42. Services and non-employment have no losers at the estimate. This agrees with the paper's emphasis on manufacturing in competition with China. One more fact that I computed for these slides, from the result files: the 42 losing markets together hold only 0.23 percent of initial employment, which is 2.0 percent of manufacturing employment, so the count of losing markets is a count of small markets and says little about the number of workers affected. I took the names textiles and computers and electronics from an index map in the replication code, where I could identify those two rows; I did not name row six because I could not pin it down, and the paper's appendix table should be used to name the sectors before this goes anywhere formal. I wrote that in the red box.}
+
+% ---------- 27b. Tile maps by state ----------
+\begin{frame}{Where: losing markets by state, at three values of $\nu$}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      \centering {\scriptsize\bfseries $\nu=1.5$: 19 markets, 14 states}\\[2pt]
+      \begin{tikzpicture}[x=1cm,y=1cm,scale=0.96] \input{data/tiles_1.5.tex} \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \centering {\scriptsize\bfseries $\nu=\hat\nu$: 42 markets, 29 states}\\[2pt]
+      \begin{tikzpicture}[x=1cm,y=1cm,scale=0.96] \input{data/tiles_5.3436.tex} \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      \centering {\scriptsize\bfseries $\nu=12$: 104 markets, 41 states}\\[2pt]
+      \begin{tikzpicture}[x=1cm,y=1cm,scale=0.96] \input{data/tiles_12.tex} \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{8pt}
+  \begin{columns}[T]
+    \begin{column}{0.30\textwidth}
+      \centering {\scriptsize losing markets in the state (of 23):}\\[1pt]
+      \begin{tikzpicture}[scale=0.85]\tilelegend\end{tikzpicture}
+    \end{column}
+    \begin{column}{0.68\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.2em}
+        \item At $\hat\nu$ the most losing markets in one state is 3 (Hawaii, Louisiana, Nebraska, North Dakota). At $\nu=12$ it is 6 (Nevada, Nebraska).
+        \item Rising $\nu$ spreads losses to more states (14, 29, 41) as well as deepening them.
+        \item A count of markets is not a count of workers: the 104 losing markets at $\nu=12$ hold 0.75\% of initial employment.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \source{Our solutions; schematic tile map, one square per state (not geographic). Counts over the state's 23 labor markets; non-employment never loses.}
+\end{frame}
+\note{The same results, now by state. Each square is a state, laid out roughly where it is on the map but with equal areas, so that small states are visible; this is a schematic tile map, not a geographic one. The color is the number of the state's 23 labor markets that lose; the legend shows the scale from zero to six. At the lowest nu, 19 markets lose, spread over 14 states. At the estimate, 42 markets in 29 states, and the most in any single state is three, in Hawaii, Louisiana, Nebraska and North Dakota. At nu equal to 12, 104 markets in 41 states, with up to six in Nevada and Nebraska. So raising nu both deepens and widens the losses geographically. I want to avoid over-reading this. These are counts of labor markets, each market counted once whatever its size, and the markets that lose are small: the 104 losing markets at nu equal to 12 together hold 0.75 percent of initial employment. I have not investigated why these particular states show up, and I would not offer a story about Hawaii or North Dakota without looking at their sector mix. The state order, alphabetical from Alabama to Wyoming, is taken from the authors' code; DC is not in the model.}
+
+% ---------- 28. Employment dynamics ----------
+\begin{frame}{Manufacturing: the effect arrives fast, and its tail stretches with $\nu$}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      {\footnotesize Manufacturing share at $\hat\nu$ (\%)}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=5.2cm, xlabel={year}, xmin=2000, xmax=2050, ymin=12.8, ymax=17, xtick={2000,2010,2020,2030,2040,2050}, ytick={13,14,15,16,17}, clip=false]
+          \addplot[navy, no marks] table[x=year, y=base_nuh, col sep=comma] {data/manuf_paths.csv};
+          \addplot[black!50, dashed, no marks] table[x=year, y=cf_nuh, col sep=comma] {data/manuf_paths.csv};
+          \node[anchor=south west, font=\tiny, text=black!60] at (axis cs:2022,14.45) {without the shock: 14.2};
+          \node[anchor=north west, font=\tiny, text=navy] at (axis cs:2018,13.55) {with the shock: 13.8};
+          \node[anchor=west, font=\tiny, text=navy] at (axis cs:2001.5,16.4) {16.5 in 2000};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      {\footnotesize The shock's effect on the manufacturing share (pp)}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=5.2cm, xlabel={year}, xmin=2000, xmax=2050, ymin=-0.46, ymax=0.02, xtick={2000,2010,2020,2030,2040,2050}, ytick={-0.4,-0.3,-0.2,-0.1,0}, clip=false]
+          \addplot[rust, no marks] table[x=year, y=eff_1.5, col sep=comma] {data/manuf_paths.csv};
+          \addplot[cblue, no marks] table[x=year, y=eff_nuh, col sep=comma] {data/manuf_paths.csv};
+          \addplot[cgold, no marks] table[x=year, y=eff_12, col sep=comma] {data/manuf_paths.csv};
+          \node[anchor=west, font=\tiny, text=rust] at (axis cs:2037,-0.44) {$\nu=1.5$: $-0.39$};
+          \node[anchor=west, font=\tiny, text=cblue] at (axis cs:2037,-0.345) {$\hat\nu$: $-0.36$};
+          \node[anchor=west, font=\tiny, text=black!75] at (axis cs:2037,-0.285) {$\nu=12$: $-0.33$};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}L{3.3cm}L{1.3cm}L{1.3cm}L{1.3cm}@{}}
+        \toprule & $\nu=1.5$ & $\hat\nu$ & $\nu=12$\\ \midrule
+        Half the long-run effect by & 2003.5 & 2003.75 & 2004.25\\
+        90\% of it by & 2007.25 & 2010 & 2014.5\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \inwords{The first half arrives at about the same time; the tail is what stickiness stretches.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{Dynamics. On the left, the manufacturing employment share at the estimated nu: it starts at 16.5 percent in 2000, falls sharply, and settles at 13.8 percent with the shock. The dashed line is the same economy without the shock, which settles at 14.2. The difference between the two, in percentage points, is the effect of the shock; on the right I plot that difference for three values of nu. In the long run the effect is minus 0.39 points at nu equal to 1.5, minus 0.36 at the estimate and minus 0.33 at nu equal to 12, so the long-run effect barely depends on nu. What does depend on nu is the speed at the end. In the table, half of the long-run effect has arrived by 2003 or 2004 in all three cases, but 90 percent of it arrives by 2007 when workers are mobile, by 2010 at the estimate, and by the middle of 2014 when workers are sticky. These dates come from the paths themselves, using the first quarter at which the effect reaches the stated fraction of its final value. I should say that the final value is the value in the last quarter, quarter 198, and I take it to be the long-run effect because the paths are flat by then.}
+
+% ---------- 29. Standard errors ----------
+\begin{frame}[label=slse]{Standard errors: the delta method fails exactly where it matters}
+  \appbuttons{\appbtn{appse}{A9 Standard errors}\appbtn{appinterp}{A8 Interpolation}}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=5.6cm, xlabel={migration elasticity $\nu$}, ylabel={labor markets losing (\%)}, xmin=-1, xmax=12.8, ymin=-1.5, ymax=10.5,
+                     xtick={0,3,5.3436,9,12}, xticklabels={0,3,5.34,9,12}, ytick={0,5,10}, clip=false]
+          \fill[black!7] (axis cs:-1,-1.5) rectangle (axis cs:1.5,10.5);
+          \node[anchor=north west, font=\tiny, text=black!60, align=left] at (axis cs:-0.9,10.4) {not solved:\\[-2pt] $\nu<1.5$};
+          \draw[black!55] (axis cs:-1,0) -- (axis cs:12.8,0);
+          \addplot[cblue, no marks] table[x=nu, y=share_loss_pct, col sep=comma] {data/pchip_curves.csv};
+          \addplot[only marks, mark=*, mark size=1.7pt, cblue] table[x=nu, y=share_loss_pct, col sep=comma] {data/grid_logit.csv};
+          \addplot[rust, dashed, no marks, domain=-0.79:11.48, samples=2] {3.6522 + 0.69186*(x-5.3436)};
+          \node[anchor=south west, font=\tiny, text=rust] at (axis cs:1.6,-1.4) {the line is below 0 for $\nu<0.06$};
+          \node[anchor=south east, font=\tiny, text=cblue] at (axis cs:12.5,9.5) {exact curve};
+          \node[anchor=north, font=\tiny, text=rust] at (axis cs:8.6,3.2) {delta-method line};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \scriptsize
+      \setlength{\tabcolsep}{2pt}
+      \begin{tabular}{@{}L{2.8cm}L{0.75cm}L{1.55cm}L{1.55cm}@{}}
+        \toprule \textbf{Statistic} & at $\hat\nu$ & \textbf{Delta 95\%} & \textbf{Grid 95\%}\\ \midrule
+        Aggregate welfare (\%) & 0.175 & 0.108, 0.242 & 0.107, 0.209\\[2pt]
+        Losing, transition (\%) & 3.65 & $-0.59$, 7.90 & 1.97, 8.10\\[2pt]
+        Losing, long run (\%) & 4.96 & $-4.89$, 14.80 & 0.51, 14.27\\[2pt]
+        Manuf. share, long run (\%) & 13.84 & 13.36, 14.33 & 13.53, 14.23\\[2pt]
+        Long-run effect on it (pp) & 0.364 & 0.325, 0.404 & 0.332, 0.388\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{alertblock}{Scope}
+    \footnotesize These standard errors carry only the \emph{uncertainty in $\nu$} (s.e.\ 3.13), as if the model and its other parameters were known. Grid 95\%: $\nu$ drawn from the normal truncated to $[1.5,12]$ (removes 12.6\% of the mass), pushed through the interpolated curve.
+  \end{alertblock}
+\end{frame}
+\note{Here is how I turn the grid into standard errors. There are two methods. The delta method takes the slope of the statistic with respect to nu at the estimate, multiplies by the standard error of nu, 3.13, and builds an interval that is symmetric around the point value. The grid method draws nu from its sampling distribution, truncated to my window from 1.5 to 12, which removes 12.6 percent of the mass, and pushes each draw through the interpolated curve, then reads off the 2.5 and 97.5 percentiles. The chart shows why they differ for the share of markets losing. The blue curve is the exact solutions with their interpolation; it is convex, rising faster as nu rises. The red dashed line is the straight line that the delta method uses; extended over the plus or minus one point nine six standard-error window, it goes below zero, to minus 0.6 percent of markets, which is impossible: a share cannot be negative. The interpolation-based interval is 1.97 to 8.10, which makes sense. The long-run share is worse: the delta interval goes down to minus 4.9 percent. For aggregate welfare and the manufacturing share, the two methods give similar intervals, because the curves are close to straight and the statistics are far from any threshold. The box at the bottom is the scope: these standard errors reflect only the uncertainty in nu, treating the rest of the model as known. They are not standard errors for the model as a whole. Also, the interpolation has its own error, which I measured by leaving points out: up to a quarter of a percent for aggregate welfare, and up to ten percent over the transition and twenty-six percent in the long run for the share of losing markets. The interval for the long-run share is therefore the least reliable number in this table.}
+
+% ---------- 30. Summary table ----------
+\begin{frame}[label=slrobust]{What is robust across $\nu$, and what is not}
+  \appbuttons{\appbtn{applogit}{A6 All logit solves}}
+  \small
+  \begin{tabular}{@{}L{4.8cm}ccc L{4.6cm}@{}}
+    \toprule \textbf{Output} & $\nu=1.5$ & $\hat\nu$ & $\nu=12$ & \textbf{Reading}\\ \midrule
+    Aggregate welfare (\%) & 0.094 & 0.175 & 0.213 & positive everywhere; level varies 2.3$\times$\\[3pt]
+    Manufacturing welfare (\%) & 0.079 & 0.128 & 0.125 & peaks near $\nu=7$ (0.131)\\[3pt]
+    Markets losing, transition (\%) & 1.7 & 3.65 & 9.0 & rises 5.5$\times$\\[3pt]
+    Markets losing, long run (\%) & 0.35 & 4.96 & 15.6 & rises 45$\times$\\[3pt]
+    Worst-hit market (\%) & $-0.22$ & $-0.77$ & $-1.53$ & left tail grows with $\nu$\\[3pt]
+    Manufacturing share effect (pp) & $-0.39$ & $-0.36$ & $-0.33$ & nearly flat\\[3pt]
+    Years to 90\% of that effect & 7.25 & 10 & 14.5 & slower when sticky\\[3pt]
+    Employment in losing markets (\%) & 0.07 & 0.23 & 0.75 & losers are small markets\\
+    \bottomrule
+  \end{tabular}
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Robust}
+        \footnotesize Sign and rough size of the aggregate gain; the long-run drop in the manufacturing share; which sectors are hit.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Sensitive}
+        \footnotesize The number of losing markets, the depth of the losses, and the speed of the last 10\% of adjustment.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{A one-page summary of the results part. The table has three columns: the lowest value of nu, the estimate, and the highest. Aggregate welfare is positive everywhere and varies by a factor of two point three. Manufacturing welfare, weighted by employment, is 0.079, 0.128 and 0.125: it actually peaks near nu equal to 7, at 0.131, so it is not monotone. The share of markets losing rises five and a half times over the transition and forty-five times in the long run. The worst-hit market goes from minus 0.22 to minus 1.53. The long-run effect on the manufacturing share is nearly flat, minus 0.39 to minus 0.33 percentage points. The time to ninety percent of that effect, in years from 2000, goes from seven and a quarter to ten to fourteen and a half. The two boxes at the bottom give the sorting: what survives is the sign and rough size of the aggregate gain, the long-run drop in manufacturing, and which sectors lose; what is sensitive is the count of losing markets, the depth of the losses and the speed of the last tenth of adjustment. The last row is a number I computed from the result files for these slides: the employment held, at the start, by the markets that lose, as a share of all employment. It is under one percent even at nu equal to 12, so the count of losing markets overstates how many workers lose; that is worth saying aloud. That sorting is my judgment from the twelve solves, and it holds for the logit model; the next section asks whether a spatial margin changes it.}

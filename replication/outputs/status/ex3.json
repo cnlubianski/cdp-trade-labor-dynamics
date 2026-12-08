@@ -1,0 +1,359 @@
+{
+ "example": "ex3",
+ "status": "RAN",
+ "missing": [],
+ "figures": [
+  {
+   "fig": 21,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex3/Figure_21.pdf",
+    "outputs/figures/ex3/Figure_21.png"
+   ]
+  },
+  {
+   "fig": 22,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex3/Figure_22.pdf",
+    "outputs/figures/ex3/Figure_22.png"
+   ]
+  },
+  {
+   "fig": 23,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex3/Figure_23.pdf",
+    "outputs/figures/ex3/Figure_23.png"
+   ]
+  },
+  {
+   "fig": 24,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex3/Figure_24.pdf",
+    "outputs/figures/ex3/Figure_24.png"
+   ]
+  },
+  {
+   "fig": 25,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex3/Figure_25.pdf",
+    "outputs/figures/ex3/Figure_25.png"
+   ]
+  },
+  {
+   "fig": 26,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex3/Figure_26.pdf",
+    "outputs/figures/ex3/Figure_26.png"
+   ]
+  },
+  {
+   "fig": 27,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex3/Figure_27.pdf",
+    "outputs/figures/ex3/Figure_27.png"
+   ]
+  }
+ ],
+ "comparison": [
+  {
+   "id": "S.21/Manufacturing/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 53 pts",
+   "ours": 0.00012829404051650783,
+   "reference": 0.0,
+   "abs_diff": 0.00012829404051650783,
+   "tol": 0.019999428602695792,
+   "status": "PASS",
+   "note": "axis range 4"
+  },
+  {
+   "id": "S.21/Services/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 5.653642681124893e-05,
+   "reference": 0.0,
+   "abs_diff": 5.653642681124893e-05,
+   "tol": 0.024999572191650048,
+   "status": "PASS",
+   "note": "axis range 5"
+  },
+  {
+   "id": "S.21/W & Retail/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 3.265136691510406e-05,
+   "reference": 0.0,
+   "abs_diff": 3.265136691510406e-05,
+   "tol": 0.007499906053721582,
+   "status": "PASS",
+   "note": "axis range 1.5"
+  },
+  {
+   "id": "S.21/Construction/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 3.2833203545301615e-05,
+   "reference": 0.0,
+   "abs_diff": 3.2833203545301615e-05,
+   "tol": 0.007499906053721595,
+   "status": "PASS",
+   "note": "axis range 1.5"
+  },
+  {
+   "id": "S.21/Manufacturing/counterfactual",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 0.0001238222036832326,
+   "reference": 0.0,
+   "abs_diff": 0.0001238222036832326,
+   "tol": 0.019999428602695792,
+   "status": "PASS",
+   "note": "axis range 4"
+  },
+  {
+   "id": "S.21/Services/counterfactual",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 5.794576453155287e-05,
+   "reference": 0.0,
+   "abs_diff": 5.794576453155287e-05,
+   "tol": 0.024999572191650048,
+   "status": "PASS",
+   "note": "axis range 5"
+  },
+  {
+   "id": "S.21/W & Retail/counterfactual",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 3.306617304232873e-05,
+   "reference": 0.0,
+   "abs_diff": 3.306617304232873e-05,
+   "tol": 0.007499906053721582,
+   "status": "PASS",
+   "note": "axis range 1.5"
+  },
+  {
+   "id": "S.21/Construction/counterfactual",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 3.2833203545301615e-05,
+   "reference": 0.0,
+   "abs_diff": 3.2833203545301615e-05,
+   "tol": 0.007499906053721595,
+   "status": "PASS",
+   "note": "axis range 1.5"
+  },
+  {
+   "id": "S.22/Manufacturing/effect",
+   "kind": "curve",
+   "what": "max |ours - authors| over 53 pts",
+   "ours": 5.672529876654675e-06,
+   "reference": 0.0,
+   "abs_diff": 5.672529876654675e-06,
+   "tol": 0.0014999812796591197,
+   "status": "PASS",
+   "note": "axis range 0.3"
+  },
+  {
+   "id": "S.22/Services/effect",
+   "kind": "curve",
+   "what": "max |ours - authors| over 53 pts",
+   "ours": 2.795728633847583e-06,
+   "reference": 0.0,
+   "abs_diff": 2.795728633847583e-06,
+   "tol": 0.0012499864422232377,
+   "status": "PASS",
+   "note": "axis range 0.25"
+  },
+  {
+   "id": "S.22/W & Retail/effect",
+   "kind": "curve",
+   "what": "max |ours - authors| over 53 pts",
+   "ours": 5.484507954525708e-07,
+   "reference": 0.0,
+   "abs_diff": 5.484507954525708e-07,
+   "tol": 9.999714301347881e-05,
+   "status": "PASS",
+   "note": "axis range 0.02"
+  },
+  {
+   "id": "S.22/Construction/effect",
+   "kind": "curve",
+   "what": "max |ours - authors| over 53 pts",
+   "ours": 2.717105368546524e-07,
+   "reference": 0.0,
+   "abs_diff": 2.717105368546524e-07,
+   "tol": 0.00012499786095825012,
+   "status": "PASS",
+   "note": "axis range 0.025"
+  },
+  {
+   "id": "S.23/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 12 bars (worst: Food, Bev., Tob.)",
+   "ours": 8.581258072998255e-05,
+   "reference": 0.0,
+   "abs_diff": 8.581258072998255e-05,
+   "tol": 0.1749993954096142,
+   "status": "PASS",
+   "note": "axis range 35"
+  },
+  {
+   "id": "S.24/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 50 bars (worst: Wyoming)",
+   "ours": 4.9397670321166265e-05,
+   "reference": 0.0,
+   "abs_diff": 4.9397670321166265e-05,
+   "tol": 0.05999950144399503,
+   "status": "PASS",
+   "note": "axis range 12"
+  },
+  {
+   "id": "S.25/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 50 bars (worst: Texas)",
+   "ours": 1.956329611640939e-07,
+   "reference": 0.0,
+   "abs_diff": 1.956329611640939e-07,
+   "tol": 0.012500000280000007,
+   "status": "PASS",
+   "note": "axis range 2.5"
+  },
+  {
+   "id": "S.26/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 10 bars (worst: Finance)",
+   "ours": 0.0003073745483708201,
+   "reference": 0.0,
+   "abs_diff": 0.0003073745483708201,
+   "tol": 0.12500244650066722,
+   "status": "PASS",
+   "note": "axis range 25"
+  },
+  {
+   "id": "S.27/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 50 bars (worst: Texas)",
+   "ours": 1.0084111983013622e-06,
+   "reference": 0.0,
+   "abs_diff": 1.0084111983013622e-06,
+   "tol": 0.070000001568,
+   "status": "PASS",
+   "note": "axis range 14"
+  },
+  {
+   "id": "T3.1a[replication]",
+   "kind": "text",
+   "what": "steady-state effect on manufacturing share (pp), 'about 0.27 pp' increase (S.3.1 p.15)",
+   "ours": 0.2698906728145989,
+   "reference": 0.27,
+   "abs_diff": 0.00010932718540113129,
+   "tol": 0.02,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T3.1b[replication]",
+   "kind": "text",
+   "what": "steady-state effect on services share (pp), 'declines by 0.22 pp' (S.3.1 p.15)",
+   "ours": -0.2262673313484953,
+   "reference": -0.22,
+   "abs_diff": 0.006267331348495303,
+   "tol": 0.02,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T3.1c[replication]",
+   "kind": "text",
+   "what": "computer & electronics share of manufacturing increase (%), 'about 27%' (S.3.1 p.15)",
+   "ours": 27.90761944273762,
+   "reference": 27.0,
+   "abs_diff": 0.9076194427376194,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T3.1d[replication]",
+   "kind": "text",
+   "what": "metals+furniture+textiles share (%), 'about 45%' (S.3.1 p.15)",
+   "ours": 44.32550368364083,
+   "reference": 45.0,
+   "abs_diff": 0.6744963163591677,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T3.1e[replication]",
+   "kind": "text",
+   "what": "California share of manufacturing increase (%), 'about 10%' (S.3.1 p.15)",
+   "ours": 10.186911878526978,
+   "reference": 10.0,
+   "abs_diff": 0.18691187852697766,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T3.1f[replication]",
+   "kind": "text",
+   "what": "Texas share of manufacturing increase (%), 'about 8.5%' (S.3.1 p.15)",
+   "ours": 8.57599978154661,
+   "reference": 8.5,
+   "abs_diff": 0.07599978154661002,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  }
+ ],
+ "notes": [
+  "baseline employment path read from Baseline_economy_Ldyn.mat: Ldyn computed with the authors' own loop from the full Baseline_economy.mat (tools/extract_Ldyn.py); exact, not rebuilt"
+ ],
+ "synthetic": false,
+ "headline_stats": {
+  "manuf_start": 16.522057008030565,
+  "manuf_ss": 13.827559882637447,
+  "manuf_change_pp": -2.6944971253931165,
+  "manuf_change_q55_pp": -2.8558645969793544,
+  "manuf_q55": 13.66619241105121,
+  "manuf_trough_pp": -3.518231434830893,
+  "serv_start": 60.882432700570845,
+  "serv_ss": 63.8857226184341,
+  "serv_change_pp": 3.003289917863261,
+  "serv_change_q55_pp": 3.1484642834467946,
+  "serv_q55": 64.03089698401764,
+  "serv_trough_pp": 0.0,
+  "whole_start": 14.989811791411661,
+  "whole_ss": 13.968522228898047,
+  "whole_change_pp": -1.0212895625136138,
+  "whole_change_q55_pp": -1.0001655239863823,
+  "whole_q55": 13.989646267425279,
+  "whole_trough_pp": -1.3567823715061182,
+  "const_start": 7.60569849998694,
+  "const_ss": 8.318195270030394,
+  "const_change_pp": 0.7124967700434539,
+  "const_change_q55_pp": 0.7075658375189295,
+  "const_q55": 8.31326433750587,
+  "const_trough_pp": 0.0,
+  "eff_manuf_ss_pp": 0.2698906728145989,
+  "eff_serv_ss_pp": -0.2262673313484953,
+  "eff_whole_ss_pp": -0.01941596048285754,
+  "eff_const_ss_pp": -0.02420738098324604,
+  "computer_contrib": 27.90761944273762,
+  "mft_contrib": 44.32550368364083,
+  "ny_manuf_contrib": 5.120418180751195,
+  "ca_manuf_contrib": 10.186911878526978,
+  "tx_manuf_contrib": 8.57599978154661,
+  "health_nonmanuf_contrib": 21.196920551306704,
+  "ny_nonmanuf_contrib": 7.992139777252766
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "categories": [
+  "Food, Bev., Tob.",
+  "Textiles",
+  "Wood, Paper",
+  "Petroleum, Coal",
+  "Chemicals",
+  "Plastics, Rubber",
+  "Nonmetallic",
+  "Metal",
+  "Machinery",
+  "Computer, Elect.",
+  "Transport Mfg.",
+  "Furniture Mfg."
+ ],
+ "values": [
+  -4.74860307412343,
+  19.917655962244513,
+  23.10099777755346,
+  -3.0176119663646404,
+  2.4520259325030125,
+  6.27861707192406,
+  -0.6071736925141735,
+  12.065068056923941,
+  15.340944786236012,
+  21.68833878287892,
+  5.904376131401584,
+  1.6176257330794286
+ ],
+ "clipped": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "y_calibration_pairs": [
+  [
+   46.95,
+   30.0
+  ],
+  [
+   124.49,
+   10.0
+  ],
+  [
+   163.26,
+   0.0
+  ],
+  [
+   202.03,
+   -10.0
+  ]
+ ],
+ "y_calibration_max_resid": 2.4868995751603507e-14,
+ "ylim_visible": [
+  -10.001172053546568,
+  29.999979406861
+ ],
+ "figure": 9,
+ "label": "S.9",
+ "example": "ex1_tv",
+ "kind": "bars",
+ "source_pdf": "Figure_9.pdf"
+}

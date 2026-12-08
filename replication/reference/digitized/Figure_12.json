@@ -1,0 +1,66 @@
+{
+ "categories": [
+  "Whole.& Ret.",
+  "Construction",
+  "Transp. Serv.",
+  "Inf. Serv.",
+  "Finance",
+  "Real Estate",
+  "Education",
+  "Health",
+  "Accom. & Food",
+  "Other Serv."
+ ],
+ "values": [
+  -37.90601841103543,
+  26.440451095767443,
+  -18.581114603032177,
+  -30.91460089923072,
+  -6.364802891082519,
+  -3.4803438692882196,
+  9.111022527331585,
+  73.90631060366752,
+  44.3701871986554,
+  43.394175246629445
+ ],
+ "clipped": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "y_calibration_pairs": [
+  [
+   46.95,
+   100.0
+  ],
+  [
+   98.64,
+   50.0
+  ],
+  [
+   150.34,
+   0.0
+  ],
+  [
+   202.03,
+   -50.0
+  ]
+ ],
+ "y_calibration_max_resid": 0.002901653292752826,
+ "ylim_visible": [
+  -50.00342780160861,
+  99.99895543422252
+ ],
+ "figure": 12,
+ "label": "S.12",
+ "example": "ex1_tv",
+ "kind": "bars",
+ "source_pdf": "Figure_12.pdf"
+}

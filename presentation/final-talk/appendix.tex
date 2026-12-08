@@ -1,0 +1,441 @@
+% ======================= APPENDIX =======================
+\section*{Appendix}
+
+% ---------- A0. Contents ----------
+\begin{frame}[label=appcontents]{Appendix: contents}
+  \appbuttons{{\scriptsize\color{black!60}back to slide\ }\xlink{slroadmap<1>}{\beamerbutton{\pageref*{slroadmap}}}\hspace{2pt}\xlink{slplan<1>}{\beamerbutton{\pageref*{slplan}}}\hspace{2pt}\xlink{sltakeaways<1>}{\beamerbutton{\pageref*{sltakeaways}}}\hspace{2pt}}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{enumerate}\small
+        \setlength{\itemsep}{0.35em}
+        \item[A1] \applink{appgloss}{Glossary}
+        \item[A2] \applink{appsystem}{The model's time-differenced system}
+        \item[A3] \applink{appnestedrec}{The nested-logit recursion}
+        \item[A4] \applink{appauthalg}{The authors' algorithm and tolerances}
+        \item[A5] \applink{appsolver}{Our solver: settings}
+        \item[A6] \applink{applogit}{All logit solves: results and cost}
+        \item[A7] \applink{appnested}{All nested solves: results and cost}
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{enumerate}\small
+        \setlength{\itemsep}{0.35em}
+        \item[A8] \applink{appinterp}{Interpolation and leave-one-out error}
+        \item[A9] \applink{appse}{Standard errors: methods and numbers}
+        \item[A10] \applink{apphist}{Distribution of welfare changes (histograms)}
+        \item[A11] \applink{appsector}{Welfare by sector}
+        \item[A12] \applink{appstateflow}{The state-flow estimator}
+        \item[A13] \applink{apppackage}{Reproduction package}
+        \item[A14] \applink{appqa}{Anticipated questions}
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{The appendix is organized so that each main-text slide has a backing page. The glossary is first, which is useful if a term comes up in questions. A2 and A3 have the equations. A4 and A5 give the numerical details for the authors' algorithm and ours. A6 and A7 are full tables of every solve, generated from the result files, so no number in them is typed by hand. A8 and A9 explain the interpolation and the standard errors. A10 and A11 give extra pictures of the welfare distribution. A12 is the state-flow estimator behind the last slide. A13 is the reproduction package. A14 is a list of questions I expect and short answers.}
+
+% ---------- A1. Glossary ----------
+\begin{frame}[label=appgloss]{A1. Glossary}
+  \backto{sloneslide,slmodel,slnuwhat,slnk}
+  \scriptsize
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{tabular}{@{}L{1.9cm}L{4.9cm}@{}}
+        \toprule \textbf{Term} & \textbf{Meaning}\\ \midrule
+        Labor market & A state--sector pair; 50 states $\times$ 23 (22 sectors plus non-employment) = 1,150.\\[2pt]
+        Baseline & The economy with the China shock. Counterfactual: without it.\\[2pt]
+        Welfare change & The shock's effect on a worker's lifetime welfare in a market (paper eq.\ 28), in \%.\\[2pt]
+        $\nu$ & Taste-shock scale in the migration choice. Small: workers respond strongly to value differences.\\[2pt]
+        $\beta/\nu$ & Elasticity of a flow with respect to the destination's relative value.\\[2pt]
+        Hat algebra & Solving for ratios (new/old) so that unobserved levels cancel.\\[2pt]
+        Nest & A group of options chosen first; here the destination state.\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{tabular}{@{}L{1.9cm}L{4.9cm}@{}}
+        \toprule \textbf{Term} & \textbf{Meaning}\\ \midrule
+        Residual $F(x)$ & How far a guess $x$ is from reproducing itself: $\log G(x)-x$.\\[2pt]
+        Jacobian $J$ & Matrix of how each residual changes with each unknown.\\[2pt]
+        Newton step & Solve $Jd=-F$, then $x\leftarrow x+d$.\\[2pt]
+        Krylov / GMRES & Solve a linear system using only matrix--vector products.\\[2pt]
+        Continuation & Solve at a neighbouring parameter, use that solution as the start.\\[2pt]
+        Delta method & Standard error from the slope of a statistic times the parameter's s.e.\\[2pt]
+        PCHIP & Shape-preserving cubic interpolation.\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{A glossary for the terms that appear in the talk. Labor market means a state and sector pair, and there are 1,150 of them because each of the 50 states has 22 sectors plus non-employment. Welfare change is the paper's measure from its equation 28. Nu is the scale of the taste shocks in the migration choice: small means workers respond strongly to differences in value. Beta over nu is the elasticity of the flow into a destination with respect to its relative value. Hat algebra means solving for ratios, new over old, so that levels that I do not observe cancel. A nest is a group of options chosen first. On the right, the numerical terms: the residual F, which measures how far a guess is from reproducing itself; the Jacobian, which is the matrix of derivatives of the residual; a Newton step; Krylov methods and GMRES, which solve linear systems using only matrix-vector products; continuation; the delta method; and PCHIP, the interpolation I use.}
+
+% ---------- A2. System ----------
+\begin{frame}[label=appsystem]{A2. The time-differenced system the code solves (baseline economy)}
+  \backto{slmodel,slproblem,slevalG}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \footnotesize
+      \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+      Index $i,k$ run over the 1,150 labor markets. $\dot V_t^{i}$ is the exponentiated value in ratio form, $rw_t^i$ the real-wage change.
+      \[ \dot V_t^{i}=\big(rw_t^i\big)^{1/\nu}\sum_{k}\mu_{t-1}^{ik}\big(\dot V_{t+1}^{k}\big)^{\beta} \]
+      \[ \mu_t^{ik}=\frac{\mu_{t-1}^{ik}\big(\dot V_{t+1}^{k}\big)^{\beta}}{\sum_{h}\mu_{t-1}^{ih}\big(\dot V_{t+1}^{h}\big)^{\beta}},\qquad L_{t+1}^{k}=\sum_i\mu_t^{ik}L_t^{i} \]
+      \medskip
+      In the counterfactual the same recursion carries the baseline's flow ratios $R_t^{ik}=\mu_t^{b,ik}/\mu_{t-1}^{b,ik}$ inside the weights (they equal 1 in the baseline).
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{block}{What to notice}
+        \footnotesize
+        Only $\beta$ and $\nu$ appear. The moving costs $\tau$ cancel in time differences, which is why the replication needs no estimate of them.\\[3pt]
+        Values $\dot V_t$ depend on the \emph{future} $\dot V_{t+1}$; employment depends on the \emph{past}. That is the two-point boundary problem.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \source{Obtained by time-differencing eqs.\ 2--3 of Caliendo, Dvorkin and Parro (2019); written as in the replication code's \texttt{nested.py} with $\lambda=1$.}
+\end{frame}
+\note{This is the system that the code actually solves, for the baseline economy. The first equation is the value recursion in exponentiated ratio form: today's transformed value is the real-wage change, raised to one over nu, times a weighted sum of tomorrow's transformed values raised to beta, with last period's flows as weights. The second is the flow: last period's flow times tomorrow's transformed value to the power beta, normalized. The third is employment moving forward. The counterfactual carries one more ingredient, the ratio of the baseline's flows between consecutive periods, which are one in the baseline itself. The point to make: only beta and nu appear, because the moving costs cancel when time-differencing, which is why the replication does not need to know them. And the structure is a two-point boundary problem: values look forward, employment looks back. I derived this form from the paper's equations 2 and 3 and from the structure of the replication code; the paper's Online Appendix has the full system with the trade block.}
+
+% ---------- A3. Nested ----------
+\begin{frame}[label=appnestedrec]{A3. The nested-logit recursion}
+  \backto{slwhyspatial,slnested}
+  \begin{columns}[T]
+    \begin{column}{0.66\textwidth}
+      \scriptsize
+      \setlength{\abovedisplayskip}{3pt}\setlength{\belowdisplayskip}{3pt}
+      Nests are destination states $m$; within a nest, sectors $s$. $C_{im,t}$ is the within-nest value.
+      \[ P_t(s\mid m,i)=\frac{P_{t-1}(s\mid m,i)\,R^w_t\,(\dot V_{t+1}^{ms})^{\beta}}{C_{im,t}},\qquad C_{im,t}=\sum_s P_{t-1}(s\mid m,i)R^w_t(\dot V_{t+1}^{ms})^{\beta} \]
+      \[ P_t(m\mid i)\propto P_{t-1}(m\mid i)\,R^n_t\,C_{im,t}^{\lambda},\qquad \dot V_t^{i}=\big(rw_t^i\big)^{1/\nu_s}\,\big(N_t^{i}\big)^{1/\lambda} \]
+      \medskip
+      with $N_t^i=\sum_m P_{t-1}(m\mid i)R^n_t C_{im,t}^{\lambda}$ the normaliser of the nest shares. Welfare uses $\nu_g\log P^n_{ii}+\nu_s\log P^w_{ii}$ where the logit uses $\nu\log\mu_{ii}$.
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \begin{block}{Check}
+        \footnotesize At $\lambda=1$ there is one nest-level factor equal to 1 and the system collapses to A2. Our solver reproduces the plain logit to $10^{-14}$--$10^{-15}$ there.
+      \end{block}
+      \inwords{Probabilities factor into ``which state'' and ``which sector given the state''; $\lambda$ scales how much the state choice listens to value.}
+    \end{column}
+  \end{columns}
+  \source{Own implementation (\texttt{nested.py}, \texttt{exactbase.py}); $R^n,R^w$ are the baseline's nest and within-nest share ratios, equal to 1 in the baseline.}
+\end{frame}
+\note{The nested recursion, for those who want the details. The within-nest probability of choosing sector s in state m is last period's within-nest probability times the baseline ratio times tomorrow's transformed value to the power beta, divided by a normaliser C, which is the value of the nest. The nest-level probability is last period's nest probability times the baseline ratio times C raised to lambda. The value today is the real-wage change to the power one over nu s times the normaliser of the nest shares to the power one over lambda. Welfare uses nu g times the log of the nest-level stay probability plus nu s times the log of the within-nest stay probability, where the plain logit uses nu times the log of the stay probability. The check: at lambda equal to one, this collapses to the plain logit, and my solver reproduces the plain logit to ten to the minus fourteen or better. This follows the docstrings of the implementation; I did not re-derive the nested model from first principles beyond what the code states.}
+
+% ---------- A4. Authors' algorithm ----------
+\begin{frame}[label=appauthalg]{A4. The authors' algorithm and what its tolerances mean}
+  \backto{slauthalg,sltolerances}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}L{2.5cm}L{1.4cm}L{2.6cm}@{}}
+        \toprule \textbf{Loop} & \textbf{Tolerance} & \textbf{Rule}\\ \midrule
+        Outer: guess values $\to$ employment $\to$ real wages $\to$ values & $10^{-3}$ & max change in the value path; damping 0.5\\[3pt]
+        Goods markets, each quarter & $10^{-7}$ & sum of squared steps; steps of 5\%\\
+        \bottomrule
+      \end{tabular}
+      \vspace{6pt}
+      \begin{itemize}\scriptsize
+        \setlength{\itemsep}{0.2em}
+        \item Values capitalise real-wage changes about 100-fold ($1/(1-\beta p)$, $p$ = persistence), so $10^{-3}$ per period can mean 0.085 in levels.
+        \item Starting from their saved answer, our residual $F$ is $5.4\times10^{-3}$ (baseline) and $4.2\times10^{-3}$ (counterfactual).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.39\textwidth}
+      \begin{block}{Measured consequences}
+        \footnotesize
+        Value-path error up to 0.085 in period 2.\\
+        Real-wage error up to $1.6\times10^{-3}$.\\
+        18\% of cells have a real-wage error larger than the change itself.
+      \end{block}
+      \inwords{Their code is a sound algorithm run with loose stopping rules, not a faulty one.}
+    \end{column}
+  \end{columns}
+  \source{Authors' replication code; our \texttt{accuracy\_checks.py} (Online Appendix tolerances as coded).}
+\end{frame}
+\note{Details of the authors' algorithm. It has an outer loop: guess the value path, compute employment, then solve for the real wages, then update the values, with damping 0.5, until the change in the value path is below one thousandth. Inside, for each quarter, a damped solver for the goods markets, with 5 percent steps, stopping when the sum of squared steps is below ten to the minus seven. The consequence is the central point of the computational section: values capitalize real-wage changes about a hundredfold, because one over one minus beta times persistence is about 100, so a one-thousandth change per period can correspond to an error of 0.085 in the level of the value path in period 2. And starting from their saved answer, the residual of our equation is about five thousandths in the baseline and four thousandths in the counterfactual. The measured consequences are in the box. I would stress the message in the green box: I am not saying their code is wrong, I am saying it stops early, and the consequences for the headline are small but the consequences for counts are not.}
+
+% ---------- A5. Solver settings ----------
+\begin{frame}[label=appsolver]{A5. Our solver: settings}
+  \backto{slevalG,slnk,sloursolver}
+  \footnotesize
+  \begin{tabular}{@{}L{3.2cm}L{4.4cm}L{4.6cm}@{}}
+    \toprule \textbf{Component} & \textbf{Setting} & \textbf{Comment}\\ \midrule
+    Outer method & scipy \texttt{newton\_krylov}, LGMRES & matrix-free Jacobian--vector products\\[2pt]
+    Outer stopping rule & $\max|F|<10^{-8}$ & last step overshoots: final residuals $8\times10^{-11}$, $2\times10^{-10}$\\[2pt]
+    Finite-difference step & relative $10^{-4}$ & each product costs one extra evaluation of $G$\\[2pt]
+    Limits & 60 Newton steps, 60 Krylov iterations per step & never binding at $\hat\nu$\\[2pt]
+    Baseline value path & shooting; Newton--Krylov start, then chord with Broyden updates; $10^{-12}$ & 2,300 unknowns; analytic Jacobian\\[2pt]
+    Counterfactual value path & explicit backward sweep; terminal state to $10^{-15}$ & mobility matrices checkpointed every 25 quarters\\[2pt]
+    Goods markets & Broyden/chord, persistent pseudo-inverse Jacobian; $10^{-12}$ & 1,137 wages per quarter; rebuilt only if a solve fails\\[2pt]
+    Memory & about 2 GB per job & $1150^2\times200$ floats would be 2.1 GB, so not stored\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+\note{The settings of my solver, in one table. The outer method is scipy's Newton-Krylov with LGMRES, matrix-free, stopping when the largest residual is below ten to the minus eight; because the last step usually overshoots, the final residuals at the estimate are about ten to the minus ten. The finite-difference step is relative, ten to the minus four, and each Jacobian-vector product costs one more evaluation of G. The limits are sixty Newton steps and sixty inner iterations per step, and I never came close to them at the estimate. The inner solves: the baseline value path by shooting, 2,300 unknowns, with an analytic Jacobian; the counterfactual value path by a backward sweep with the baseline's mobility matrices, which are checkpointed every 25 quarters because storing them all would take about two gigabytes; and the goods markets with a Broyden or chord method on 1,137 wages per quarter, with a persistent pseudo-inverse Jacobian that is rebuilt only if a solve fails to reach its tolerance. Each job needs about two gigabytes of memory.}
+
+% ---------- A6. Logit grid table ----------
+\begin{frame}[label=applogit]{A6. All twelve logit solves}
+  \backto{slconv,slcost,sllownu,slmeasures,slheadline,slaggwelfare,slshareloss,slrobust}
+  \scriptsize
+  \setlength{\tabcolsep}{3.2pt}
+  \begin{tabular}{@{}rcccccccrc@{}}
+    \toprule $\nu$ & Agg.\ welfare & Manuf.\ welfare & Losing, trans. & Losing, long run & Worst & Manuf.\ share & Effect (pp) & Evaluations (b/cf) & Hours\\
+    & (\%) & (\%) & (\%) & (\%) & (\%) & LR (\%) & & & \\ \midrule
+    \input{data/gridtable_logit.tex}
+  \end{tabular}
+  \vspace{4pt}
+  {\scriptsize $^\dagger$ restarted from checkpoints, so the counter undercounts. Hours are wall time, with 1 to 4 jobs running at once; not a benchmark. ``b/cf'' = baseline and counterfactual evaluations of $G$. Residuals: baseline $\le5.8\times10^{-9}$, counterfactual $\le3.6\times10^{-9}$.}
+\end{frame}
+\note{The full table of the twelve logit solves, generated from the result files. Columns: aggregate welfare, manufacturing welfare, the two shares of markets losing, the worst-hit market, the long-run manufacturing share, the effect of the shock on that share, the number of evaluations of G for the baseline and the counterfactual, and wall time in hours. The estimate is in bold. Two caveats are in the footnote. The evaluation counters for nu equal to 2.5 and 7 undercount because those runs were restarted from checkpoints. And hours are wall time while one to four jobs were running at once on one laptop, so they are not a benchmark: the estimated nu ran alone, at 0.8 hours, which is the 47 minutes I quoted. All residuals are below the tolerance: the baseline at most 5.8 times ten to the minus nine, the counterfactual at most 3.6 times ten to the minus nine. Note the effect column is the long-run change in the manufacturing share caused by the shock, in percentage points.}
+
+% ---------- A7. Nested table ----------
+\begin{frame}[label=appnested]{A7. All five nested solves ($\nu_s=\hat\nu$)}
+  \backto{slcost,slnested,sllambda,sllamtail,slspatialsum}
+  \scriptsize
+  \setlength{\tabcolsep}{2.4pt}
+  \begin{tabular}{@{}rrccccccrcc@{}}
+    \toprule $\lambda$ & $\nu_g$ & Agg.\ welf. & Manuf.\ welf. & Losing, trans. & Losing, LR & Worst & Effect & Evals (b/cf) & Rebuilds & Hours\\
+    & & (\%) & (\%) & (\%) & (\%) & (\%) & (pp) & & (b/cf) & \\ \midrule
+    \input{data/gridtable_nested.tex}
+  \end{tabular}
+  \vspace{4pt}
+  {\scriptsize $\lambda=1$ is the logit solve at $\hat\nu$. $^\dagger$ restarted from checkpoints. Jacobian rebuilds: goods-market solves that failed to reach $10^{-12}$ with the saved inverse and needed a new Jacobian.}
+\end{frame}
+\note{The nested solves, one per value of lambda, at nu s equal to the estimate; the first row, lambda equal to one, is the logit solve. Reading across: aggregate welfare and the long-run effect barely move; the share losing and the worst-hit market get worse as lambda falls. The column on the right of the evaluations is the number of Jacobian rebuilds in the goods-market solver: zero for most, 24 in the counterfactual at lambda equal to 0.4 and 77 at 0.2. That is the sign that the stickier geography makes the problem numerically harder. I did not investigate why. The counter for lambda equal to 0.6 undercounts because that run was restarted. Hours are again wall time with several jobs sharing the machine.}
+
+% ---------- A8. Interpolation ----------
+\begin{frame}[label=appinterp]{A8. Interpolation in $1/\nu$ and its leave-one-out error}
+  \backto{slwhygrid,slaggwelfare,slshareloss,slse}
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \footnotesize
+      \begin{itemize}
+        \setlength{\itemsep}{0.35em}
+        \item $\nu$ enters the equations through $\beta/\nu$ and $1/\nu$, so the curve is smoother in $1/\nu$ than in $\nu$.
+        \item PCHIP (Fritsch--Carlson) keeps the curve monotone between dots: no overshoot.
+        \item Leave-one-out: drop one interior grid point, predict it from the other 11, record the relative error. 10 interior points.
+        \item The share of losing markets is a threshold statistic, so it is the worst predicted.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}L{3.1cm}cc@{}}
+        \toprule \textbf{Statistic} & \textbf{Max error} & \textbf{at $\nu$}\\ \midrule
+        \input{data/loo.tex}
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \begin{alertblock}{Reading}
+    \footnotesize Aggregate quantities are interpolated to a quarter of a percent; the share of losing markets, to 10\% (transition) and 26\% (long run), worst at $\nu=2$ where the grid is sparse. This is why the long-run losers' interval is the least reliable.
+  \end{alertblock}
+\end{frame}
+\note{Why interpolate in one over nu, and how good the interpolation is. Nu enters the equations through beta over nu and one over nu, so a curve through the dots is smoother in the inverse. PCHIP is a shape-preserving cubic: it does not overshoot between dots. To measure the interpolation error I drop each interior grid point in turn, predict it from the other eleven, and record the relative error: there are ten interior points. The table gives the worst case for each statistic and where it occurs. Aggregate welfare is interpolated to a quarter of a percent; the manufacturing share to a tenth of a percent or better; the share of losing markets, which is a threshold statistic, to ten percent over the transition and twenty-six percent in the long run, and the worst case is at nu equal to 2, where the grid is sparse. This is why I say the interval for the long-run share of losers is the least reliable. A denser grid below four is one of the next steps.}
+
+% ---------- A9. SE methods ----------
+\begin{frame}[label=appse]{A9. Standard errors: the two methods and the numbers}
+  \backto{slwhygrid,slse}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      \footnotesize
+      \textbf{Delta method.} $\mathrm{se}(\psi)=|\psi'(\hat\nu)|\times3.13$, with $\psi'$ by central difference on the interpolated curve. Local, symmetric.\\[4pt]
+      \textbf{Grid method.} Draw $\nu\sim N(5.3436,3.13^2)$ truncated to $[1.5,12]$ (removes 12.6\% of the mass); evaluate the curve; take the mean and the 2.5 and 97.5 percentiles.\\[4pt]
+      \textbf{Why the truncation.} Below 1.5 the solves are hardest and the model is not defined for $\nu\le0$; above 12 is beyond the grid.
+    \end{column}
+    \begin{column}{0.51\textwidth}
+      \scriptsize
+      \setlength{\tabcolsep}{2.5pt}
+      \begin{tabular}{@{}L{2.7cm}cccc@{}}
+        \toprule \textbf{Statistic} & \textbf{At $\hat\nu$} & \textbf{Delta s.e.} & \textbf{Grid mean} & \textbf{Grid 95\%}\\ \midrule
+        Agg.\ welfare (\%) & 0.175 & 0.034 & 0.173 & 0.107, 0.209\\[2pt]
+        Losing, trans.\ (\%) & 3.65 & 2.17 & 4.20 & 1.97, 8.10\\[2pt]
+        Losing, long run (\%) & 4.96 & 5.02 & 6.05 & 0.51, 14.27\\[2pt]
+        Manuf.\ share LR (\%) & 13.84 & 0.249 & 13.87 & 13.53, 14.23\\[2pt]
+        Effect on it (pp) & 0.364 & 0.020 & 0.362 & 0.332, 0.388\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{alertblock}{Two things to notice}
+    \footnotesize The grid mean of the share of losers exceeds its value at $\hat\nu$ (4.20 against 3.65): the curve is convex in $\nu$, so uncertainty in $\nu$ \emph{raises} the expected share. And the delta s.e.\ for the long-run share (5.0) is as large as the value itself.
+  \end{alertblock}
+\end{frame}
+\note{The two methods for standard errors and the numbers. The delta method multiplies the slope of the statistic at the estimate, found by central difference on the interpolated curve, by the standard error of nu, 3.13. It is local and symmetric. The grid method draws nu from its normal sampling distribution, truncated to my window, which removes 12.6 percent of the mass, evaluates the interpolated curve at each draw, and reports the mean and the 2.5 and 97.5 percentiles. The reason for truncation: the solves are hardest at the low end, and the model is not defined at nu less than or equal to zero. The table gives, for each statistic, the value at the estimate, the delta-method standard error, the grid mean and the grid 95 percent range. Two things to notice. The mean of the share of losers over the grid distribution, 4.20 percent, is above its value at the estimate, 3.65, because the curve is convex: uncertainty in nu raises the expected share of losers. And the delta standard error for the long-run share, 5.0, is as large as the value itself, which is the failure of a local approximation for a threshold statistic. These are standard errors for nu-uncertainty only.}
+
+% ---------- A10. Histograms ----------
+\begin{frame}[label=apphist]{A10. Distribution of welfare changes: histograms}
+  \backto{sltail}
+  \pgfplotsset{histpanel/.style={deck, scale only axis, width=2.7cm, height=3.4cm, xmin=-1.6, xmax=1.15, ymin=0, ymax=62, ytick={0,20,40,60}, xtick={-1,0,1},
+      xlabel={welfare change (\%)}, clip=false, enlarge x limits=false, bar width=1.4pt, bar shift=0pt}}
+  \begin{columns}[T]
+    \begin{column}{0.25\textwidth}
+      \centering {\scriptsize\bfseries $\nu=1.5$}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[histpanel, ybar, ylabel={share of markets (\%)}]
+          \addplot[draw=none, fill=cblue, restrict expr to domain={\thisrow{mid}}{0:5}] table[x=mid, y=share, col sep=comma] {data/hist_1.5.csv};
+          \addplot[draw=none, fill=rust, restrict expr to domain={\thisrow{mid}}{-5:-0.0001}] table[x=mid, y=share, col sep=comma] {data/hist_1.5.csv};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.25\textwidth}
+      \centering {\scriptsize\bfseries $\nu=\hat\nu$}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[histpanel, ybar, yticklabels={,,,}]
+          \addplot[draw=none, fill=cblue, restrict expr to domain={\thisrow{mid}}{0:5}] table[x=mid, y=share, col sep=comma] {data/hist_5.3436.csv};
+          \addplot[draw=none, fill=rust, restrict expr to domain={\thisrow{mid}}{-5:-0.0001}] table[x=mid, y=share, col sep=comma] {data/hist_5.3436.csv};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.25\textwidth}
+      \centering {\scriptsize\bfseries $\nu=12$}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[histpanel, ybar, yticklabels={,,,}]
+          \addplot[draw=none, fill=cblue, restrict expr to domain={\thisrow{mid}}{0:5}] table[x=mid, y=share, col sep=comma] {data/hist_12.csv};
+          \addplot[draw=none, fill=rust, restrict expr to domain={\thisrow{mid}}{-5:-0.0001}] table[x=mid, y=share, col sep=comma] {data/hist_12.csv};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.25\textwidth}
+      \centering {\scriptsize\bfseries $\hat\nu$, $\lambda=0.2$}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[histpanel, ybar, yticklabels={,,,}]
+          \addplot[draw=none, fill=cblue, restrict expr to domain={\thisrow{mid}}{0:5}] table[x=mid, y=share, col sep=comma] {data/hist_lam0.2.csv};
+          \addplot[draw=none, fill=rust, restrict expr to domain={\thisrow{mid}}{-5:-0.0001}] table[x=mid, y=share, col sep=comma] {data/hist_lam0.2.csv};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{itemize}\footnotesize
+    \item Same axes in all four panels. Bars: share of the 1,150 labor markets in bins of 0.05 percentage points; \textcolor{rust}{\textbf{rust}} = loss, \textcolor{cblue}{\textbf{blue}} = gain.
+    \item At $\nu=1.5$ nearly 60\% of markets sit in one bin near zero; the left tail is hard to see on this scale, which is why the main text uses cumulative curves.
+  \end{itemize}
+\end{frame}
+\note{For those who prefer histograms, the same data as in the cumulative chart, on identical axes, for nu equal to 1.5, the estimate, 12, and the nested case with lambda equal to 0.2 at the estimate. Rust bars are losses and blue bars gains. The bins are 0.05 percentage points wide. The main message is hard to see here, which is why the main text uses cumulative curves: most of the mass sits close to zero, and the left tail, which is what differs, is a handful of bars. At nu equal to 1.5, nearly 60 percent of markets sit in a single bin.}
+
+% ---------- A11. Welfare by sector ----------
+\begin{frame}[label=appsector]{A11. Average welfare change by sector at $\hat\nu$}
+  \backto{slwholoses}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[deck, scale only axis, width=6.4cm, height=5.6cm, xbar, bar width=3.4pt, xmin=-0.05, xmax=0.25, ymin=-0.8, ymax=22.8, y dir=reverse, ytick={0,2,6,10,12,13,22},
+                     xtick={0,0.1,0.2}, xlabel={mean welfare change over 50 states (\%)}, ylabel={sector row}, clip=false, grid=major]
+          \fill[black!6] (axis cs:-0.05,0.5) rectangle (axis cs:0.25,12.5);
+          \addplot[draw=none, fill=cblue, restrict expr to domain={\thisrow{row}}{13:23}] table[x=mean, y=row, col sep=comma] {data/bysector_mean.csv};
+          \addplot[draw=none, fill=black!45, restrict expr to domain={\thisrow{row}}{0:0}] table[x=mean, y=row, col sep=comma] {data/bysector_mean.csv};
+          \addplot[draw=none, fill=rust, restrict expr to domain={\thisrow{row}}{1:12}] table[x=mean, y=row, col sep=comma] {data/bysector_mean.csv};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.35em}
+        \item \textcolor{rust}{\textbf{Manufacturing}} (rows 1--12, grey band): means from $-0.03$ to 0.18; only one sector is negative on average (row 2, textiles: $-0.026$).
+        \item Other sectors (rows 13--22, \textcolor{cblue}{\textbf{blue}}): 0.19 to 0.21.
+        \item Non-employment (row 0, grey bar): 0.17.
+        \item Unweighted over states: a small state counts as much as a large one.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{The average welfare change by sector at the estimated nu, where each bar is the unweighted mean over the 50 states. Rust bars are the twelve manufacturing sectors, in the grey band; blue bars are the other ten sectors; the grey bar is non-employment. Manufacturing sectors have means from minus 0.03 to 0.18 percent, and only one is negative on average, the textiles row, as identified from the replication code's index map. The other sectors are between 0.19 and 0.21, and non-employment is 0.17. This confirms the finding of the strip chart: the damage is concentrated in a few manufacturing sectors. Caveat: these are unweighted means over states, so a small state counts as much as a large one.}
+
+% ---------- A12. State-flow estimator ----------
+\begin{frame}[label=appstateflow]{A12. The state-flow estimator: equation, sample and all estimates}
+  \backto{slipums}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \footnotesize
+      State-level analogue of the authors' estimating equation:
+      \vspace{-5pt}
+      \[ \log\tfrac{m_{ij,t}}{m_{ii,t}}=\beta\log\tfrac{m_{ij,t+1}}{m_{jj,t+1}}+\tfrac{\beta}{\nu}\log\tfrac{w_{j,t+1}}{w_{i,t+1}}+\text{pair FE}+e \]
+      \vspace{-8pt}
+      \begin{itemize}\scriptsize
+        \setlength{\itemsep}{0.15em}
+        \item ACS 2005--19, ages 25--65; flows from one-year migration; 51 states (incl.\ DC); quarterly transition matrix = annual matrix to the power $\tfrac14$.
+        \item Wages: state effects from stayers (employed wage workers, 40+ weeks, 20+ hours).
+        \item Instruments: the two regressors lagged two years; pair fixed effects; errors clustered by pair.
+        \item 17,102 observations on 1,550 state pairs; first-stage correlation 0.56.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \scriptsize
+      \setlength{\tabcolsep}{3pt}
+      \begin{tabular}{@{}L{2.7cm}cc@{}}
+        \toprule & \textbf{Quarterly} & \textbf{Annual}\\ \midrule
+        Unrestricted FE-IV: flow term & 1.033 & 1.009\\
+        Unrestricted FE-IV: wage term & $-0.092$ & $-0.125$\\
+        FE-OLS (flow, wage) & $-0.061$, $-0.252$ & $-0.059$, $-0.265$\\
+        $\beta$ fixed: wage coef. & $-0.1505$ & $-0.1905$\\
+        \quad cluster s.e. & 0.5474 & 0.5200\\
+        \quad implied $\nu$ & $-6.6$ & $-5.0$\\
+        Target $\beta/\hat\nu$ & 0.185 & 0.180\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{3pt}
+  \begin{alertblock}{Not done}
+    \footnotesize No simulation check that the estimator recovers a known $\nu$; no other specification search. The numbers are from the saved panel with the diagnostic script, 2005--19 only (the extracts have no 2020).
+  \end{alertblock}
+\end{frame}
+\note{The state-flow estimator in detail, which backs the last slide of the main text. The equation is the state-level analogue of the authors' estimating equation: the log of the flow from i to j relative to staying in i on the left; on the right, beta times next period's relative flow, beta over nu times the log wage ratio, and a pair fixed effect. The data are the ACS for 2005 to 2019, ages 25 to 65, flows from the one-year migration question, 51 states including DC, with a quarterly transition matrix obtained as the annual matrix raised to the one-fourth power. The wage effects are state effects from workers who did not move. The instruments are the two regressors lagged two years, with pair fixed effects and clustered errors; there are 17,102 observations on 1,550 state pairs, and the first-stage correlation is 0.56, so the instruments are not weak in that sense. The table: the unrestricted regression gives a flow coefficient of 1.03 and 1.01, near beta, which is the one thing that works. The wage coefficient is negative, minus 0.09 and minus 0.13 unrestricted; with beta fixed it is minus 0.15 and minus 0.19, with cluster standard errors of about 0.55 and 0.52, implying a negative nu. The target value, beta over the estimated nu, is 0.185 quarterly. At the bottom, what I have not done: no simulation check, and no search over specifications. The extracts have no 2020, and the estimates use 2005 to 2019 only; the 2021 to 2024 years are in the panel but were not used.}
+
+% ---------- A13. Reproduction package ----------
+\begin{frame}[label=apppackage]{A13. Reproduction package}
+  \backto{slhowknow}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \footnotesize
+      \texttt{cdp\_exact/} (Python $\ge3.10$; numpy, scipy, matplotlib)
+      \begin{itemize}\scriptsize
+        \setlength{\itemsep}{0.25em}
+        \item \texttt{selftest.py}: checks the installation against the authors' saved objects (1--2 minutes).
+        \item \texttt{run\_grid.py <results> --jobs 4}: $\hat\nu$ first, alone; then chains of logit points and the nested points; writes the standard-error table and figure when done. Resumable (Ctrl+C, run again).
+        \item \texttt{run\_exact.py <nu> <results> [--lam L] [--resume] [--warm-from file]}: a single point.
+        \item \texttt{se\_propagate.py}, \texttt{plot\_grid.py}, \texttt{accuracy\_checks.py}: standard errors, overview figure, accuracy checks.
+        \item Needs the authors' \texttt{time\_varying\_fundamentals} folder, located by \texttt{CDP\_TVF\_DIR}.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{block}{Practicalities}
+        \footnotesize
+        About 2 GB of RAM per job. One job alone: 15 s per evaluation, $\hat\nu$ in about 47 minutes. Four jobs at once: about 39 s per evaluation; the full 16-point grid took about $11\tfrac34$ hours on one laptop.
+      \end{block}
+      \begin{alertblock}{Not included}
+        \footnotesize The IPUMS extracts (license). The code that builds the panel is included; the extracts must be requested from IPUMS.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{The reproduction package. It is a Python package, version 3.10 or later, with numpy, scipy and matplotlib. The self-test checks the installation against the authors' saved objects and takes one to two minutes. The grid runner solves the estimated nu first, alone, and then the chains of logit points and the nested points share a pool of jobs; it is resumable, so you can stop it and run it again. It writes the standard-error table and the overview figure when it finishes. A single point can be run on its own, and the nested points take a lambda argument. The code needs the authors' data folder, whose location is passed in an environment variable. Practicalities: about two gigabytes of memory per job; one job alone runs at 15 seconds per evaluation, so the estimate takes about 47 minutes; four jobs at once slow each other to about 39 seconds per evaluation, and the whole sixteen-point grid took about eleven and three-quarter hours on one laptop. I do not know why four jobs slow each other by more than the core count would suggest. What is not included: the IPUMS extracts, which are covered by a license and have to be requested from IPUMS; the code that builds the panel from them is included. The slide source, with the script that regenerates every chart from the result files, is a separate package.}
+
+% ---------- A14. Questions (1) ----------
+\begin{frame}[label=appqa]{A14. Anticipated questions (1 of 2)}
+  \backto{slroadmap,slclaims,sllimits,sltakeaways}
+  \scriptsize
+  \begin{tabular}{@{}L{4.1cm}L{8.0cm}@{}}
+    \toprule \textbf{Question} & \textbf{Short answer}\\ \midrule
+    Why not just iterate the authors' loop longer? & Damped iteration removes a fixed fraction of the error per step, and the slowest direction sets the pace; it can stall. Newton uses the local slope. In the toy problem: 0.07 after 60 damped steps, below $10^{-8}$ after 3 Newton steps.\\[4pt]
+    Is the solution unique? & Not proven. Continuation finds a solution near its neighbour. I have not tested restarts from perturbed starts.\\[4pt]
+    Why $\nu\in[1.5,12]$? & The upper end is beyond the point estimate plus two standard errors, the lower end is where solves become hard; the window truncates 12.6\% of the normal's mass.\\[4pt]
+    Why interpolate in $1/\nu$? & $\nu$ enters through $\beta/\nu$ and $1/\nu$; the leave-one-out error is at most 0.25\% for aggregate welfare.\\[4pt]
+    Does a small aggregate effect mean the China shock was small? & No: it is this model's welfare effect, averaged over all workers, conditional on $\nu$-uncertainty only. The distribution of losses is the larger story.\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+\note{First set of anticipated questions. Why not iterate longer: because damped iteration removes a fixed fraction of the error each step, so the slowest direction sets the pace, and it can stall. In the toy problem it reaches 0.07 after 60 steps while Newton gets below ten to the minus eight in 3. Is the solution unique: not proven. Why the window from 1.5 to 12: the upper end covers the estimate plus about two standard errors; the lower end is where the solves get hard; the window truncates 12.6 percent of the normal's mass. Why interpolate in one over nu: because it enters the equations that way. And: does a small aggregate effect mean the China shock was small? No. It is this model's welfare effect averaged over all workers, conditional on the uncertainty in nu only; the distribution of who bears it is the larger story. A reminder that the toy problem illustrates the mechanism, it is not a measurement of the original algorithm's rate on the real system.}
+
+% ---------- A15. Questions (2) ----------
+\begin{frame}[label=appqa2]{A14. Anticipated questions (2 of 2)}
+  \backto{slroadmap,slclaims,sllimits,sltakeaways}
+  \scriptsize
+  \begin{tabular}{@{}L{4.1cm}L{8.0cm}@{}}
+    \toprule \textbf{Question} & \textbf{Short answer}\\ \midrule
+    Could the 38 versus 42 difference be solver noise? & It is a threshold count, and the authors' real-wage error reaches $1.6\times10^{-3}$, so markets near zero can flip. I did not trace which markets flipped (next step 3).\\[4pt]
+    Why fix $\nu_s=\hat\nu$ in the nested model? & The estimate is identified from moves across sectors, so it is the right value for the within-state margin. $\lambda$ is a sensitivity parameter; a joint grid in $(\nu_s,\lambda)$ was not run.\\[4pt]
+    Why did the state-flow estimate fail? & Unknown. The estimate has the wrong sign and an interval covering every grid value. Data or method: a simulation study would separate them (next step 1).\\[4pt]
+    Are the losing markets large? & No: the 42 markets hold 0.23\% of initial employment (2.0\% of manufacturing employment). The counts say little about the number of workers affected.\\[4pt]
+    How long does it take? & One solve at $\hat\nu$: about 47 minutes (186 evaluations of $G$ at 15 s). The 16-point grid: about $11\tfrac34$ hours with 4 jobs at once.\\[4pt]
+    What does ``exact'' mean? & Residual below $10^{-8}$ in the log real-wage equations, with inner solves much tighter; it does not mean that the model is correct.\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+\note{Second set of questions. Could the difference between 38 and 42 be noise? The count is a threshold statistic and the authors' real-wage error is as large as one point six thousandths in some cells, so markets close to zero can flip; I did not trace which ones. Why fix nu s at the estimate: because it was identified from sector moves, so it is the natural value for the within-state margin, and lambda is a sensitivity parameter; no joint grid. Why did the state-flow estimate fail: I do not know; the data cannot separate data from method without a simulation. Are the losing markets large: no, they are small. How long does it take: about 47 minutes for the estimate alone and about 11 and three-quarter hours for the whole grid. What does exact mean: residual below ten to the minus eight, not that the model is correct.}

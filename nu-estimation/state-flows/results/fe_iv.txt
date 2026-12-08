@@ -1,0 +1,2 @@
+quarterly-converted: n=17102 pairs=1550  FE-IV unrestricted a1=1.033 a2=-0.092 | FE-OLS [-0.061 -0.252] | beta-fixed IV a2=-0.1505 (cl.se 0.5474) => nu=-6.6 ; first stage corr(z2,x2)=0.563
+annual: n=17102 pairs=1550  FE-IV unrestricted a1=1.009 a2=-0.125 | FE-OLS [-0.059 -0.265] | beta-fixed IV a2=-0.1905 (cl.se 0.5200) => nu=-5.0 ; first stage corr(z2,x2)=0.563

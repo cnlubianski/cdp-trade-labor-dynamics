@@ -1,0 +1,2 @@
+quarterly (CDP convention: A^(3/12), beta=.99): GMM converged but the moment Jacobian is singular, so there are no standard errors (the wage coefficient is not identified here); see fe_iv.py
+annual (no matrix power, beta=.99^4): GMM converged but the moment Jacobian is singular, so there are no standard errors (the wage coefficient is not identified here); see fe_iv.py

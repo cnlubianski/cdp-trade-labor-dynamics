@@ -1,0 +1,72 @@
+{
+ "categories": [
+  "Food, Bev., Tob.",
+  "Textiles",
+  "Wood, Paper",
+  "Petroleum, Coal",
+  "Chemicals",
+  "Plastics, Rubber",
+  "Nonmetallic",
+  "Metal",
+  "Machinery",
+  "Computer, Elect.",
+  "Transport Mfg.",
+  "Furniture Mfg."
+ ],
+ "values": [
+  0.2628159634497962,
+  13.734758713617303,
+  7.01488481146815,
+  0.7533375752404083,
+  5.583315582112483,
+  4.307923210614142,
+  2.361717166007203,
+  12.21998704009771,
+  5.835109097373966,
+  27.907608748732002,
+  1.6483668121130108,
+  18.370860693520807
+ ],
+ "clipped": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "y_calibration_pairs": [
+  [
+   46.95,
+   30.0
+  ],
+  [
+   91.26,
+   20.0
+  ],
+  [
+   135.57,
+   10.0
+  ],
+  [
+   179.88,
+   0.0
+  ]
+ ],
+ "y_calibration_max_resid": 2.842170943040401e-14,
+ "ylim_visible": [
+  -4.999897100338572,
+  29.999981981584273
+ ],
+ "figure": 23,
+ "label": "S.23",
+ "example": "ex3",
+ "kind": "bars",
+ "source_pdf": "Figure_23.pdf"
+}

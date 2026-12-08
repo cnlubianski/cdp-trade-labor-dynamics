@@ -1,0 +1,25 @@
+{
+ "tight": {
+  "iterations": 11,
+  "residual": 1.2213308927871836e-13
+ },
+ "authors_damped_tol_1e-07": {
+  "iterations": 38,
+  "projected_residual": 0.0011500425688033777,
+  "max_real_wage_diff_vs_tight": 0.001383783055012744,
+  "seconds": 0.5550990104675293
+ },
+ "authors_damped_tol_1e-10": {
+  "iterations": 111,
+  "projected_residual": 6.639249081022071e-05,
+  "max_real_wage_diff_vs_tight": 8.191774012833442e-05,
+  "seconds": 2.2478766441345215
+ },
+ "authors_damped_tol_1e-13": {
+  "iterations": 188,
+  "projected_residual": 2.3882814765053596e-06,
+  "max_real_wage_diff_vs_tight": 2.8397179503425463e-06,
+  "seconds": 4.6347644329071045
+ },
+ "median_abs_real_wage_change_t1": 0.00044131132588093314
+}

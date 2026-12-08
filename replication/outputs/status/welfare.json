@@ -1,0 +1,466 @@
+{
+ "example": "welfare",
+ "status": "RAN",
+ "missing": [],
+ "figures": [
+  {
+   "fig": 110,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_110.pdf",
+    "outputs/figures/welfare/Figure_110.png"
+   ]
+  },
+  {
+   "fig": 192,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_192.pdf",
+    "outputs/figures/welfare/Figure_192.png"
+   ]
+  },
+  {
+   "fig": 193,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_193.pdf",
+    "outputs/figures/welfare/Figure_193.png"
+   ]
+  },
+  {
+   "fig": 114,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_114.pdf",
+    "outputs/figures/welfare/Figure_114.png"
+   ]
+  },
+  {
+   "fig": 190,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_190.pdf",
+    "outputs/figures/welfare/Figure_190.png"
+   ]
+  },
+  {
+   "fig": 191,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_191.pdf",
+    "outputs/figures/welfare/Figure_191.png"
+   ]
+  },
+  {
+   "fig": 113,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_113.pdf",
+    "outputs/figures/welfare/Figure_113.png"
+   ]
+  },
+  {
+   "fig": 111,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_111.pdf",
+    "outputs/figures/welfare/Figure_111.png"
+   ]
+  },
+  {
+   "fig": 112,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/welfare/Figure_112.pdf",
+    "outputs/figures/welfare/Figure_112.png"
+   ]
+  }
+ ],
+ "comparison": [
+  {
+   "id": "Fig. 10/counts",
+   "kind": "hist",
+   "what": "sum |count_ours - count_authors| over 34 bins on the authors' bin edges; bins differing: 0; n in bins ours 1148 of 1148 vs authors 1148",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. 10/nbins",
+   "kind": "hist",
+   "what": "number of bins = round(sqrt(n))",
+   "ours": 34.0,
+   "reference": 34.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. 10/edges",
+   "kind": "hist",
+   "what": "INFO: our min-max equal-width edges vs the authors' (MATLAB rounds edges outward): max |edge diff| / x range",
+   "ours": 0.010408380022796003,
+   "reference": null,
+   "abs_diff": null,
+   "tol": null,
+   "status": "INFO",
+   "note": "authors' left edge -0.6, width 0.0274; ours -0.590304, 0.0270418"
+  },
+  {
+   "id": "Fig. WM/counts",
+   "kind": "hist",
+   "what": "sum |count_ours - count_authors| over 24 bins on the authors' bin edges; bins differing: 0; n in bins ours 598 of 598 vs authors 598",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. WM/nbins",
+   "kind": "hist",
+   "what": "number of bins = round(sqrt(n))",
+   "ours": 24.0,
+   "reference": 24.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. WM/edges",
+   "kind": "hist",
+   "what": "INFO: our min-max equal-width edges vs the authors' (MATLAB rounds edges outward): max |edge diff| / x range",
+   "ours": 0.01035945175255852,
+   "reference": null,
+   "abs_diff": null,
+   "tol": null,
+   "status": "INFO",
+   "note": "authors' left edge -0.6, width 0.039; ours -0.590304, 0.0383092"
+  },
+  {
+   "id": "Fig. WS/counts",
+   "kind": "hist",
+   "what": "sum |count_ours - count_authors| over 22 bins on the authors' bin edges; bins differing: 0; n in bins ours 498 of 498 vs authors 498",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. WS/nbins",
+   "kind": "hist",
+   "what": "number of bins = round(sqrt(n))",
+   "ours": 22.0,
+   "reference": 22.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. WS/edges",
+   "kind": "hist",
+   "what": "INFO: our min-max equal-width edges vs the authors' (MATLAB rounds edges outward): max |edge diff| / x range",
+   "ours": 0.012756036110080145,
+   "reference": null,
+   "abs_diff": null,
+   "tol": null,
+   "status": "INFO",
+   "note": "authors' left edge 0.125, width 0.00560004; ours 0.126571, 0.00546707"
+  },
+  {
+   "id": "Fig. 14/counts",
+   "kind": "hist",
+   "what": "sum |count_ours - count_authors| over 32 bins on the authors' bin edges; bins differing: 0; n in bins ours 1008 of 1008 vs authors 1008",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. 14/nbins",
+   "kind": "hist",
+   "what": "number of bins = round(sqrt(n))",
+   "ours": 32.0,
+   "reference": 32.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. 14/edges",
+   "kind": "hist",
+   "what": "INFO: our min-max equal-width edges vs the authors' (MATLAB rounds edges outward): max |edge diff| / x range",
+   "ours": 0.012814621410026249,
+   "reference": null,
+   "abs_diff": null,
+   "tol": null,
+   "status": "INFO",
+   "note": "authors' left edge -90, width 5.9; ours -89.9084, 5.82153"
+  },
+  {
+   "id": "Fig. ACM/counts",
+   "kind": "hist",
+   "what": "sum |count_ours - count_authors| over 23 bins on the authors' bin edges; bins differing: 0; n in bins ours 522 of 522 vs authors 522",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. ACM/nbins",
+   "kind": "hist",
+   "what": "number of bins = round(sqrt(n))",
+   "ours": 23.0,
+   "reference": 23.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. ACM/edges",
+   "kind": "hist",
+   "what": "INFO: our min-max equal-width edges vs the authors' (MATLAB rounds edges outward): max |edge diff| / x range",
+   "ours": 0.01284820786476625,
+   "reference": null,
+   "abs_diff": null,
+   "tol": null,
+   "status": "INFO",
+   "note": "authors' left edge -91, width 8; ours -88.6359, 7.8745"
+  },
+  {
+   "id": "Fig. ACS/counts",
+   "kind": "hist",
+   "what": "sum |count_ours - count_authors| over 21 bins on the authors' bin edges; bins differing: 0; n in bins ours 439 of 439 vs authors 439",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. ACS/nbins",
+   "kind": "hist",
+   "what": "number of bins = round(sqrt(n))",
+   "ours": 21.0,
+   "reference": 21.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "Fig. ACS/edges",
+   "kind": "hist",
+   "what": "INFO: our min-max equal-width edges vs the authors' (MATLAB rounds edges outward): max |edge diff| / x range",
+   "ours": 0.034137829735760024,
+   "reference": null,
+   "abs_diff": null,
+   "tol": null,
+   "status": "INFO",
+   "note": "authors' left edge -96, width 8.9; ours -89.6196, 8.50907"
+  },
+  {
+   "id": "Fig. 13/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 36 bars (worst: France)",
+   "ours": 6.454987058757133e-08,
+   "reference": 0.0,
+   "abs_diff": 6.454987058757133e-08,
+   "tol": 0.005000000112,
+   "status": "PASS",
+   "note": "axis range 1"
+  },
+  {
+   "id": "Fig. 13/ROWnew.txt vs recomputed",
+   "kind": "bars",
+   "what": "max |ROW recomputed from realwages (Welfare_effects.m lines 'statROW') - ROWnew.txt| in pp; the authors' script overrides the recomputed vector with ROWnew.txt before plotting",
+   "ours": 1.411456764055757,
+   "reference": 0.0,
+   "abs_diff": 1.411456764055757,
+   "tol": 0.005,
+   "status": "FAIL",
+   "note": "informational if it fails: shows which of the two the published figure used"
+  },
+  {
+   "id": "T5.1a[replication]",
+   "kind": "text",
+   "what": "aggregate US welfare change (%), 'increases by 0.2%' (p.776 and p.7); employment-share-weighted, equation (28) at the first quarter",
+   "ours": 0.172309142609181,
+   "reference": 0.2,
+   "abs_diff": 0.027690857390819,
+   "tol": 0.05,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T5.1b[replication]",
+   "kind": "text",
+   "what": "smallest welfare change across labor markets (%), 'a decline of about 0.8 percent' (untrimmed)",
+   "ours": -0.7693576316014034,
+   "reference": -0.8,
+   "abs_diff": 0.030642368398596687,
+   "tol": 0.05,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T5.1c[replication]",
+   "kind": "text",
+   "what": "largest welfare change across labor markets (%), 'an increase of 1 percent' (untrimmed)",
+   "ours": 0.9771283912243155,
+   "reference": 1.0,
+   "abs_diff": 0.022871608775684504,
+   "tol": 0.05,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T5.1d[replication]",
+   "kind": "text",
+   "what": "share of labor markets with a welfare loss (%), 'in the long run only about 4 percent' (all 1,150 markets, welfare with transition; the text does not define the population - for the 1,100 employment markets the value is in headline_stats)",
+   "ours": 3.3913043478260874,
+   "reference": 4.0,
+   "abs_diff": 0.6086956521739126,
+   "tol": 0.5,
+   "status": "FAIL",
+   "note": ""
+  },
+  {
+   "id": "T5.1e[replication]",
+   "kind": "text",
+   "what": "share of employment labor markets whose real wage falls when the shock hits (%), 'about 47 percent' (quarter 2: the first quarter with a change)",
+   "ours": 46.909090909090914,
+   "reference": 47.0,
+   "abs_diff": 0.09090909090908639,
+   "tol": 0.5,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T5.2a[replication]",
+   "kind": "text",
+   "what": "average adjustment cost (%), 'transition costs reduce steady-state welfare by about 4.7%' (simple mean of the 1,150 market-level AC values, no trimming)",
+   "ours": 4.658627877274575,
+   "reference": 4.7,
+   "abs_diff": 0.04137212272542534,
+   "tol": 0.05,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T5.3a[replication]",
+   "kind": "text",
+   "what": "lowest state welfare change (%), 'ranging from 0.12 in Michigan ...' (Fig. 11 a.1, all labor markets of the state)",
+   "ours": 0.12297302252100943,
+   "reference": 0.12,
+   "abs_diff": 0.0029730225210094358,
+   "tol": 0.005,
+   "status": "PASS",
+   "note": "argmin = Michigan (text: Michigan)"
+  },
+  {
+   "id": "T5.3b[replication]",
+   "kind": "text",
+   "what": "highest state welfare change (%), '... to 0.22 in Vermont'",
+   "ours": 0.2198784396828136,
+   "reference": 0.22,
+   "abs_diff": 0.0001215603171864088,
+   "tol": 0.005,
+   "status": "PASS",
+   "note": "argmax = Vermont (text: Vermont)"
+  },
+  {
+   "id": "T5.3c[replication]",
+   "kind": "text",
+   "what": "states where welfare gains are positive in all three panels (of 50), 'all states experience welfare gains'",
+   "ours": 50.0,
+   "reference": 50.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T5.3d[replication]",
+   "kind": "text",
+   "what": "states where non-manufacturing gains exceed manufacturing gains (of 50), 'in all states'",
+   "ours": 50.0,
+   "reference": 50.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T5.4a[replication]",
+   "kind": "text",
+   "what": "states whose manufacturing real wage falls at impact (of 50), 'real wages fall when the China shock starts'",
+   "ours": 50.0,
+   "reference": 50.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T5.4b[replication]",
+   "kind": "text",
+   "what": "states where the 2007 manufacturing real-wage decline is deeper than at impact (of 50), 'the decline deepens'",
+   "ours": 50.0,
+   "reference": 50.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  }
+ ],
+ "notes": [],
+ "synthetic": false,
+ "headline_stats": {
+  "agg_welfare_pct": 0.172309142609181,
+  "min_welfare_pct": -0.7693576316014034,
+  "max_welfare_pct": 0.9771283912243155,
+  "share_loss_pct": 3.3913043478260874,
+  "n_loss": 39.0,
+  "ac_mean_all_pct": 4.658627877274575,
+  "ac_mean_within100_pct": 3.7230447267372693,
+  "ac_median_pct": 4.305055010472657,
+  "ac_weighted_pct": 6.06332964005363,
+  "ac_weighted_by_market_pct": 15.042087051060463,
+  "share_negative_ac_pct": 38.34782608695652,
+  "realwage_fall_share_emp_q2_pct": 46.909090909090914,
+  "share_loss_emp_pct": 3.5454545454545454,
+  "share_loss_ss_pct": 4.869565217391305,
+  "ac_mean_emp_pct": 4.879072231905682,
+  "realwage_fall_share_q1_pct": 0.0,
+  "realwage_fall_share_q2_pct": 44.869565217391305,
+  "realwage_fall_share_q28_pct": 38.34782608695652,
+  "manuf_welfare_weighted_pct": 0.12706629711669612,
+  "nonmanuf_welfare_weighted_pct": 0.18721237644348082,
+  "row_recomputed_vs_txt_maxdiff": 1.411456764055757,
+  "state_welfare_min": 0.12297302252100943,
+  "state_welfare_max": 0.2198784396828136,
+  "state_welfare_argmin": "Michigan",
+  "state_welfare_argmax": "Vermont",
+  "n_states_nonmanuf_gt_manuf": 50.0,
+  "n_states_all_positive": 50.0,
+  "n_states_mfg_wage_falls_impact": 50.0,
+  "n_states_mfg_wage_deeper_2007": 50.0
+ }
+}

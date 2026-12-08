@@ -1,0 +1,219 @@
+% ===================================================================================================
+% How fragile is a China-shock counterfactual?  Numerical accuracy, the migration elasticity nu and
+% spatial mobility in Caliendo, Dvorkin and Parro (2019).
+%
+% Compile with pdfLaTeX (Overleaf default).  Files:
+%   main.tex            preamble, title, the main talk (\input of the section files), references
+%   sec1_motivation.tex question, model, why a nu grid, why spatial components
+%   sec2_method.tex     the computation: exact solution, Newton-Krylov, continuation
+%   sec3_results.tex    the nu grid, distributions, standard errors on counterfactuals
+%   sec4_spatial.tex    nested logit, wrap-up, and the optional last slide on the geographic elasticity
+%   appendix.tex        backup slides
+%   data/               every number behind a chart (csv); regenerate with make_data.py
+% Speaker notes are \note{...} after each frame.  build.sh makes both PDFs:
+%   main.pdf        the slides, with appendix buttons (top right of each slide; clickable appendix contents)
+%   main_notes.pdf  speaker notes only: one page per slide, in the same order (page n = slide n), the slide as a
+%                   thumbnail at the top right.  Built with  pdflatex "\def\withnotes{1}\input{main.tex}"
+% ===================================================================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{pgfplots}
+\usepgfplotslibrary{fillbetween}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,decorations.pathreplacing}
+\pgfplotsset{compat=1.16}
+\usepackage{appendixnumberbeamer}
+
+% ---- Look: Madrid theme, navy / rust palette (as in the earlier presentations) ----
+\usetheme{Madrid}
+\definecolor{navy}{HTML}{14213D}
+\definecolor{rust}{HTML}{B04526}
+\definecolor{cblue}{HTML}{2B6CA3}    % chart blue (checked for colour-blind separation from rust)
+\definecolor{cgold}{HTML}{C9A227}    % third chart colour, always direct-labelled
+\setbeamercolor{structure}{fg=navy}
+\setbeamercolor{palette primary}{bg=navy,fg=white}
+\setbeamercolor{palette secondary}{bg=navy!85!white,fg=white}
+\setbeamercolor{palette tertiary}{bg=navy!70!white,fg=white}
+\setbeamercolor{title}{bg=navy,fg=white}
+\setbeamercolor{frametitle}{bg=navy,fg=white}
+\setbeamercolor{block title}{bg=navy,fg=white}
+\setbeamercolor{block body}{bg=navy!6!white,fg=black}
+\setbeamercolor{block title alerted}{bg=rust,fg=white}
+\setbeamercolor{block body alerted}{bg=rust!8!white,fg=black}
+\setbeamercolor{alerted text}{fg=rust}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamerfont{block title}{size=\small}
+\setbeamerfont{frametitle}{size=\large}
+\addtobeamertemplate{block begin}{}{\vspace{-1pt}}
+
+% \setbeameroption{show notes on second screen=right}   % uncomment to see notes next to the slides
+% ---- Speaker notes: notes-only PDF, one page per slide, slide thumbnail at the top right ----
+% Build with  pdflatex "\def\withnotes{1}\input{main.tex}"  (see build.sh).  Page n of the notes = slide n of the deck.
+\ifdefined\withnotes\setbeameroption{show only notes}\fi
+\newcounter{notepage}\newif\ifnotesinappendix\newif\iffitted
+\newsavebox{\thumbbox}\newsavebox{\notebox}\newdimen\notemaxht
+\def\lastframetitle{}
+\addtobeamertemplate{frametitle}{}{\global\let\lastframetitle\insertframetitle}
+\newcommand{\notesappendix}{\ifdefined\withnotes\global\notesinappendixtrue\global\c@notepage=0\relax\fi}
+\newcommand{\notetitle}[1]{\ifdefined\withnotes\gdef\lastframetitle{#1}\fi}
+\def\notesizes{12/14.6,11/13.4,10.5/12.8,10/12.2,9.5/11.6,9/11,8.5/10.3,8/9.8,7.5/9.2,7/8.5}
+\def\trynotesize#1/#2/#3\relax{\setbox\notebox\vbox{\fontsize{#1}{#2}\selectfont\insertnote\par}%
+  \ifdim\ht\notebox>\notemaxht\else\fittedtrue\fi}
+\newcommand{\fitnote}{\fittedfalse
+  \@for\notesz:=\notesizes\do{\iffitted\else\expandafter\trynotesize\notesz//\relax\fi}%
+  \unvbox\notebox}
+\setbeamertemplate{note page}{%
+  \global\advance\c@notepage by 1\relax
+  \fboxsep=0pt \fboxrule=0.4pt
+  \setbox\thumbbox\hbox{\fcolorbox{black!40}{white}{\insertslideintonotes{0.17}}}%
+  \notemaxht=\dimexpr\paperheight-\ht\thumbbox-\dp\thumbbox-10mm\relax
+  \vskip3mm
+  \hbox to\hsize{%
+    \vbox to\dimexpr\ht\thumbbox+\dp\thumbbox\relax{%
+      \hsize=\dimexpr\hsize-\wd\thumbbox-5mm\relax \raggedright
+      {\footnotesize\bfseries\color{rust}\ifnotesinappendix Appendix slide\else Slide\fi\ \thenotepage\par}\vskip1pt
+      {\large\bfseries\color{navy}\ifx\lastframetitle\empty Title slide\else\lastframetitle\fi\par}\vss}%
+    \hfill\box\thumbbox}%
+  \nointerlineskip\vskip2.5mm
+  \color{black}\fitnote
+  \global\let\lastframetitle\empty}
+
+% ---- Appendix buttons: corner buttons on the main slides, back buttons in the appendix ----
+\setbeamercolor{button}{bg=navy!85!white,fg=white}
+\setbeamercolor{button border}{fg=navy}
+\setbeamerfont{button}{size=\scriptsize}
+\ifdefined\withnotes
+  \newcommand{\xlink}[2]{#2}                 % no links in the notes PDF
+  \newcommand{\appbuttons}[1]{}
+\else
+  \newcommand{\xlink}[2]{\hyperlink{#1}{#2}}
+  % \appbuttons only records the buttons; the background template draws them at shipout, so the frame layout is untouched
+  \newcommand{\pendingbuttons}{}
+  \newcommand{\appbuttons}[1]{\gdef\pendingbuttons{#1}}
+  \setbeamertemplate{background}{%
+    \ifx\pendingbuttons\empty\else
+      \begin{tikzpicture}[remember picture,overlay]
+        \node[anchor=north east, inner sep=0pt, xshift=-7pt, yshift=-26.2pt] at (current page.north east) {\pendingbuttons};
+      \end{tikzpicture}%
+    \fi
+    \global\let\pendingbuttons\empty}
+\fi
+\newcommand{\appbtn}[2]{\xlink{#1<1>}{\beamergotobutton{#2}}\hspace{3pt}}           % main slide -> appendix frame
+\newcommand{\applink}[2]{\xlink{#1<1>}{\textcolor{cblue}{#2}}}                       % text link
+\newcommand{\backto}[1]{\appbuttons{{\scriptsize\color{black!60}back to slide\ }%       % appendix -> the main slides that point here
+  \@for\bk:=#1\do{\xlink{\bk<1>}{\beamerbutton{\pageref*{\bk}}}\hspace{2pt}}%
+  \hspace{4pt}\xlink{appcontents<1>}{\beamergotobutton{appendix contents}}}}
+
+% ---- Macros ----
+\newcommand{\lead}[1]{{\small #1}\par\smallskip}
+\newcommand{\source}[1]{\vfill{\scriptsize\color{black!65} Source: #1}}
+\newcommand{\pass}{\textbf{\color{navy}PASS}}
+\newcommand{\fail}{\textbf{\color{rust}FAIL}}
+\newcommand{\stat}[2]{{\large\bfseries\color{rust}#1}\par\vspace{-1pt}{\scriptsize\raggedright #2\par}}
+\newcommand{\inwords}[1]{\begin{alertblock}{In words}\footnotesize #1\end{alertblock}}
+\newcommand{\nuhat}{\hat\nu}
+\newcommand{\E}{\mathrm{E}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ---- Chart style: thin marks, recessive solid grid, direct labels (pgfplots) ----
+\pgfplotsset{
+  deck/.style={width=\linewidth, height=4.7cm, scaled ticks=false,
+    tick label style={font=\tiny, /pgf/number format/fixed}, label style={font=\scriptsize}, title style={font=\scriptsize\bfseries},
+    legend style={font=\tiny, draw=none, fill=none}, grid=major, grid style={black!10, line width=0.3pt},
+    axis line style={black!45}, tick style={black!45}, every axis plot/.append style={line width=1.1pt}},
+}
+% ---- Flow-diagram style (TikZ) ----
+\tikzset{
+  stage/.style={rounded corners=3pt, draw=navy, fill=navy!7, thick, minimum height=0.9cm, align=center, font=\footnotesize, inner sep=4pt},
+  stagerust/.style={stage, draw=rust, fill=rust!9},
+  stageblue/.style={stage, draw=cblue, fill=cblue!10},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, navy},
+  arrrust/.style={-{Stealth[length=2.2mm]}, thick, rust},
+  lab/.style={font=\scriptsize, align=center, text=black!70},
+}
+
+% ---- State tile-grid map: \tile{column}{row}{rust percentage}{abbreviation}; schematic layout, one square per state ----
+\newcommand{\ts}{0.40}
+\newcommand{\tile}[4]{%
+  \pgfmathsetmacro{\tx}{(#1)*\ts}\pgfmathsetmacro{\ty}{-(#2)*\ts}%
+  \fill[rust!#3!white, draw=black!15, line width=0.3pt] (\tx,\ty) rectangle ++(\ts,\ts);%
+  \ifnum#3>55 \node[font=\fontsize{4.6}{5}\selectfont, text=white] at (\tx+0.5*\ts,\ty+0.5*\ts) {#4};%
+  \else \node[font=\fontsize{4.6}{5}\selectfont, text=black!70] at (\tx+0.5*\ts,\ty+0.5*\ts) {#4};\fi}
+\newcommand{\tilelegend}{% swatches for counts 0..6 of the state's markets
+  \foreach \c in {0,1,2,3,4,5,6} {%
+    \pgfmathtruncatemacro{\pc}{ifthenelse(\c==0,0,min(100,18+14*\c))}%
+    \fill[rust!\pc!white, draw=black!15, line width=0.3pt] (\c*0.55,0) rectangle ++(0.5,0.28);%
+    \node[font=\tiny, anchor=north] at (\c*0.55+0.25,-0.02) {\c};}}
+
+% ---- Title page ----
+\title[Fragility of a China-shock counterfactual]{How fragile is a China-shock counterfactual?}
+\subtitle{Numerical accuracy, the migration elasticity $\nu$ and spatial mobility in Caliendo, Dvorkin and Parro (2019)}
+\author{[Your name]}
+\institute[]{Computational Economics \,--\, Paper presentation}
+\date{[Date]}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+\note{Framing for the whole talk. The benchmark is Caliendo, Dvorkin and Parro (2019), which I will call CDP: a dynamic spatial model of how the China trade shock hit U.S. labor markets. I replicated it earlier; this talk is about what I built on top of the replication. The question is simple to state: the paper reports one number for the welfare effect of the China shock, about +0.2 percent, and one path for employment. How much of that is economics, and how much depends on a parameter that is estimated imprecisely and on numerical tolerances in the code? I answer in four layers: solve the model exactly, repeat the solve over a grid of the migration elasticity nu to put standard errors on the counterfactuals, add a spatial dimension through a nested logit, and try to estimate the geographic elasticity from public data. That last attempt failed, and I report it as a result. If you are the presenter and you are not an expert in the numerical methods: every method slide has an ``In words'' box and every slide has notes in plain language. Timing: about 40 minutes for the main talk, with 20 for questions, and the appendix holds backup slides.}
+
+\input{sec1_motivation}
+\input{sec2_method}
+\input{sec3_results}
+\input{sec4_spatial}
+
+% ======================= References =======================
+\begin{frame}[allowframebreaks]{References}
+  \scriptsize
+  \setlength{\parskip}{0pt}\linespread{0.96}\selectfont
+  \textbf{The benchmark paper and its materials}\par
+  Caliendo, L., M.\ Dvorkin, and F.\ Parro (2019). Trade and Labor Market Dynamics: General Equilibrium Analysis of the China Trade Shock. \emph{Econometrica} 87(3), 741--835.\par
+  Caliendo, L., M.\ Dvorkin, and F.\ Parro (2019). Supplement to ``Trade and Labor Market Dynamics'' (Online Appendix) and replication files, \emph{Econometrica} Supplemental Material.\par
+  \textbf{Model and empirical background}\par
+  Artu\c{c}, E., S.\ Chaudhuri, and J.\ McLaren (2010). Trade Shocks and Labor Adjustment: A Structural Empirical Approach. \emph{American Economic Review} 100(3), 1008--1045.\par
+  Autor, D., D.\ Dorn, and G.\ Hanson (2013). The China Syndrome: Local Labor Market Effects of Import Competition in the United States. \emph{American Economic Review} 103(6), 2121--2168.\par
+  Caliendo, L.\ and F.\ Parro (2015). Estimates of the Trade and Welfare Effects of NAFTA. \emph{Review of Economic Studies} 82(1), 1--44.\par
+  Caliendo, L., F.\ Parro, E.\ Rossi-Hansberg, and P.-D.\ Sarte (2018). The Impact of Regional and Sectoral Productivity Changes on the U.S.\ Economy. \emph{Review of Economic Studies} 85(4), 2042--2096.\par
+  Dix-Carneiro, R.\ (2014). Trade Liberalization and Labor Market Dynamics. \emph{Econometrica} 82(3), 825--885.\par
+  Eaton, J.\ and S.\ Kortum (2002). Technology, Geography, and Trade. \emph{Econometrica} 70(5), 1741--1779.\par
+  Kennan, J.\ and J.\ Walker (2011). The Effect of Expected Income on Individual Migration Decisions. \emph{Econometrica} 79(1), 211--251.\par
+  Redding, S.\ and E.\ Rossi-Hansberg (2017). Quantitative Spatial Economics. \emph{Annual Review of Economics} 9, 21--58.\par
+  \textbf{Discrete choice and nested logit}\par
+  McFadden, D.\ (1978). Modelling the Choice of Residential Location. In A.\ Karlqvist et al.\ (eds.), \emph{Spatial Interaction Theory and Planning Models}, North-Holland, 75--96.\par
+  Train, K.\ (2009). \emph{Discrete Choice Methods with Simulation}, 2nd ed.\ Cambridge University Press.\par
+  \framebreak
+  \textbf{Numerical methods}\par
+  Anderson, D.\ G.\ (1965). Iterative Procedures for Nonlinear Integral Equations. \emph{Journal of the ACM} 12(4), 547--560.\par
+  Baker, A.\ H., E.\ R.\ Jessup, and T.\ Manteuffel (2005). A Technique for Accelerating the Convergence of Restarted GMRES. \emph{SIAM Journal on Matrix Analysis and Applications} 26(4), 962--984.\par
+  Broyden, C.\ G.\ (1965). A Class of Methods for Solving Nonlinear Simultaneous Equations. \emph{Mathematics of Computation} 19(92), 577--593.\par
+  Eisenstat, S.\ C.\ and H.\ F.\ Walker (1996). Choosing the Forcing Terms in an Inexact Newton Method. \emph{SIAM Journal on Scientific Computing} 17(1), 16--32.\par
+  Fritsch, F.\ N.\ and R.\ E.\ Carlson (1980). Monotone Piecewise Cubic Interpolation. \emph{SIAM Journal on Numerical Analysis} 17(2), 238--246.\par
+  Hong, H.\ and J.\ Li (2018). The Numerical Delta Method. \emph{Journal of Econometrics} 206(2), 379--394.\par
+  Kelley, C.\ T.\ (1995). \emph{Iterative Methods for Linear and Nonlinear Equations}. SIAM.\par
+  Knoll, D.\ A.\ and D.\ E.\ Keyes (2004). Jacobian-Free Newton--Krylov Methods: A Survey of Approaches and Applications. \emph{Journal of Computational Physics} 193(2), 357--397.\par
+  Saad, Y.\ and M.\ H.\ Schultz (1986). GMRES: A Generalized Minimal Residual Algorithm for Solving Nonsymmetric Linear Systems. \emph{SIAM Journal on Scientific and Statistical Computing} 7(3), 856--869.\par
+  Walker, H.\ F.\ and P.\ Ni (2011). Anderson Acceleration for Fixed-Point Iterations. \emph{SIAM Journal on Numerical Analysis} 49(4), 1715--1735.\par
+  \textbf{Data and software}\par
+  Ruggles, S., et al.\ (2025). IPUMS USA: Version 16.0 [dataset]. Minneapolis, MN: IPUMS. https://doi.org/10.18128/D010.V16.0\par
+  Harris, C.\ R.\ et al.\ (2020). Array programming with NumPy. \emph{Nature} 585, 357--362.\quad
+  Virtanen, P.\ et al.\ (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. \emph{Nature Methods} 17, 261--272.\par
+  Vilhuber, L.\ (2020). Reproducibility and Replicability in Economics. \emph{Harvard Data Science Review} 2(4).\par
+  \textbf{Machine assistance.} The solver code, figures and these slides were produced with Claude, a language-model coding agent.
+\end{frame}
+\notetitle{References (page 1 of 2)}\note{References. The paper and its Online Appendix are the primary sources for the model and the baseline numbers. The numerical-methods references are the standard sources for the techniques named in the method section: Kelley and Knoll--Keyes for Newton--Krylov, Saad--Schultz for GMRES, Baker et al.\ for the LGMRES variant used in the solver, Eisenstat--Walker for how accurately each Newton step should be solved, Anderson and Walker--Ni for the acceleration that I tried and that did not work, Broyden for the secant updates inside the inner solvers, and Fritsch--Carlson for the interpolation. Bibliographic details here are from memory of standard citations; check page numbers before they go into the paper.}
+\notetitle{References (page 2 of 2)}\note{Second page of the reference list; nothing further to say.}
+
+\appendix
+\notesappendix
+\input{appendix}
+
+\end{document}

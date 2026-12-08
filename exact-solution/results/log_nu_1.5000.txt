@@ -1,0 +1,74 @@
+18:55:43  nu = 1.5, lambda = 1.0: loading inputs
+18:55:44  warm start from cdp_exact\results\nu_5.3436.npz (nu = 5.3436)
+18:55:44  baseline: Newton-Krylov on US real wages
+19:03:22      [baseline] eval 1: max|F| = 9.223e-02  (459s)
+19:04:44      [baseline] eval 2: max|F| = 9.219e-02  (541s)
+19:05:28      [baseline] eval 3: max|F| = 9.223e-02  (584s)
+19:06:10      [baseline] eval 4: max|F| = 9.223e-02  (626s)
+19:06:54      [baseline] eval 5: max|F| = 9.222e-02  (670s)
+19:07:38      [baseline] eval 6: max|F| = 9.224e-02  (714s)
+19:08:21      [baseline] eval 7: max|F| = 9.224e-02  (757s)
+19:09:04      [baseline] eval 8: max|F| = 9.222e-02  (800s)
+19:09:46      [baseline] eval 9: max|F| = 9.223e-02  (843s)
+19:10:35      [baseline] eval 10: max|F| = 9.225e-02  (891s)
+19:11:23      [baseline] eval 11: max|F| = 9.223e-02  (939s)
+19:12:07      [baseline] eval 12: max|F| = 9.222e-02  (983s)
+19:12:50      [baseline] eval 13: max|F| = 9.224e-02  (1026s)
+19:13:35      [baseline] eval 14: max|F| = 9.224e-02  (1071s)
+19:14:18      [baseline] eval 15: max|F| = 9.222e-02  (1115s)
+19:15:09      [baseline] eval 16: max|F| = 9.223e-02  (1166s)
+19:15:56      [baseline] eval 17: max|F| = 9.225e-02  (1212s)
+19:16:39      [baseline] eval 18: max|F| = 9.223e-02  (1255s)
+19:17:20      [baseline] eval 19: max|F| = 9.221e-02  (1296s)
+19:18:00      [baseline] eval 20: max|F| = 9.224e-02  (1336s)
+19:18:42      [baseline] eval 21: max|F| = 9.224e-02  (1378s)
+19:19:21      [baseline] eval 22: max|F| = 9.221e-02  (1418s)
+19:20:02      [baseline] eval 23: max|F| = 9.222e-02  (1458s)
+19:20:43      [baseline] eval 24: max|F| = 9.225e-02  (1500s)
+19:21:22      [baseline] eval 25: max|F| = 9.223e-02  (1538s)
+19:22:02      [baseline] eval 26: max|F| = 9.222e-02  (1578s)
+19:22:42      [baseline] eval 27: max|F| = 9.224e-02  (1618s)
+Traceback (most recent call last):
+  File "cdp_exact\run_exact.py", line 62, in <module>
+    if __name__ == '__main__': main()
+                               ~~~~^^
+  File "cdp_exact\run_exact.py", line 30, in main
+    xb, rb, resb = gb.solve_from(Y0, f_tol=a.f_tol, x0=xb0, rdiff=a.rdiff, maxiter=a.maxiter, ckpt=ckb)
+                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cdp_exact\ge.py", line 98, in solve_from
+    self.Y = Y0.copy(); x0 = self.x_from_Y(Y0) if x0 is None else x0; x = self.solve(x0, f_tol=f_tol, log=self.log, **kw)
+                                                                          ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cdp_exact\ge.py", line 80, in solve
+    return newton_krylov(F, x0, method='lgmres', f_tol=f_tol, rdiff=rdiff, maxiter=maxiter, verbose=False, inner_maxiter=60, callback=cb)
+  File "<string>", line 6, in newton_krylov
+  File "<python>\Lib\site-packages\scipy\optimize\_nonlin.py", line 232, in nonlin_solve
+    s, x, Fx, Fx_norm_new = _nonlin_line_search(func, x, Fx, dx,
+                            ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+                                                line_search)
+                                                ^^^^^^^^^^^^
+  File "<python>\Lib\site-packages\scipy\optimize\_nonlin.py", line 310, in _nonlin_line_search
+    s, phi1 = scalar_search_armijo(phi, tmp_phi[0], -tmp_phi[0],
+              ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                   amin=smin)
+                                   ^^^^^^^^^^
+  File "<python>\Lib\site-packages\scipy\optimize\_linesearch.py", line 712, in scalar_search_armijo
+    phi_a0 = phi(alpha0)
+  File "<python>\Lib\site-packages\scipy\optimize\_nonlin.py", line 294, in phi
+    v = func(xt)
+  File "<python>\Lib\site-packages\scipy\optimize\_nonlin.py", line 186, in func
+    return _as_inexact(F(_array_like(z, x0))).flatten()
+                       ~^^^^^^^^^^^^^^^^^^^^
+  File "cdp_exact\ge.py", line 75, in F
+    g = self.G(x); self.nev += 1; r = g - x; m = float(np.abs(r).max()); self.hist.append(m)
+  File "cdp_exact\ge.py", line 95, in G
+    r = self.evaluate(x); self.last = r; return np.log(r['realwages'][:, :R, 1:TIME-1]).ravel()
+  File "cdp_exact\ge.py", line 93, in evaluate
+    rw = rw_vec(x, self.nu); self.Y, self.shoot_res = self.bv.solve(rw, Y_init=self.Y, tol=1e-12); return self._chain(self.Y)
+                                                      ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cdp_exact\exactbase.py", line 102, in solve
+    else: v, E, res, hist = self._chord(cp, self.v.copy(), tol, max_it)
+                            ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "cdp_exact\exactbase.py", line 90, in _chord
+    if res >= max(tol, 1e-10): raise RuntimeError(f'baseline value shooting did not converge (res {res:.2e})')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: baseline value shooting did not converge (res 8.89e+01)

@@ -1,0 +1,9 @@
+{
+ "seconds": 24.30554747581482,
+ "mean_iterations": 11.171717171717171,
+ "max_abs_diff": 0.0015778628232117065,
+ "p999": 0.0003168069121156141,
+ "median": 2.0131413180912716e-06,
+ "median_abs_signal": 5.670599861784531e-06,
+ "share_of_cells_with_error_gt_signal_pct": 17.927915518824612
+}

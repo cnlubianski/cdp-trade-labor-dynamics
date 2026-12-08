@@ -1,0 +1,156 @@
+{
+ "example": "baseline_const",
+ "status": "RAN",
+ "notes": [],
+ "comparison": [
+  {
+   "id": "BC/saved/conservation",
+   "kind": "check",
+   "what": "saved Ldyn: total (employment + non-employment) is conserved: max_t |total_t - total_1| over 199 periods",
+   "ours": 1.5543122344752192e-15,
+   "reference": 0.0,
+   "abs_diff": 1.5543122344752192e-15,
+   "tol": 1e-12,
+   "status": "PASS",
+   "note": "total_1 = 1 +9.0e-09: inherited from L0.csv, which has 9 significant digits"
+  },
+  {
+   "id": "BC/saved/Ljn_hat0",
+   "kind": "check",
+   "what": "saved Ljn_hat0 equals the ratio of consecutive saved Ldyn (US) and 1 (other countries), periods 2..199",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 1e-12,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/saved/Hvect_ends",
+   "kind": "check",
+   "what": "saved Hvectnoshock: terminal column = 1 and first column = 0 (as the algorithm leaves them)",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/A/Ldyn",
+   "kind": "solver",
+   "what": "Ldyn rebuilt from the saved Hvectnoshock vs saved Ldyn (max |diff| / largest entry); expected to be within the algorithm's tolerance, not bit-equal",
+   "ours": 0.0002339415758641036,
+   "reference": 0.0,
+   "abs_diff": 0.0002339415758641036,
+   "tol": 0.001,
+   "status": "PASS",
+   "note": "saved Hvectnoshock is Yt after the final averaging step; saved Ldyn used Yt before it"
+  },
+  {
+   "id": "BC/B/pi_baseline",
+   "kind": "solver",
+   "what": "pi_baseline (1914x87x200) vs saved, saved Ldyn as input  (max |diff| / largest entry)",
+   "ours": 1.0969119211477109e-13,
+   "reference": 0.0,
+   "abs_diff": 1.0969119211477109e-13,
+   "tol": 1e-10,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/B/wages0",
+   "kind": "solver",
+   "what": "wages0 (22x87x200) vs saved, saved Ldyn as input",
+   "ours": 1.15113412529894e-14,
+   "reference": 0.0,
+   "abs_diff": 1.15113412529894e-14,
+   "tol": 1e-10,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/B/Ljn_hat0",
+   "kind": "solver",
+   "what": "Ljn_hat0 (22x87x200) vs saved, saved Ldyn as input",
+   "ours": 0.0,
+   "reference": 0.0,
+   "abs_diff": 0.0,
+   "tol": 0.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/C/pi_baseline",
+   "kind": "solver",
+   "what": "pi_baseline (1914x87x200) vs saved, Ldyn rebuilt from the saved Hvectnoshock  (max |diff| / largest entry)",
+   "ours": 7.834932552423581e-05,
+   "reference": 0.0,
+   "abs_diff": 7.834932552423581e-05,
+   "tol": 0.001,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/C/wages0",
+   "kind": "solver",
+   "what": "wages0 (22x87x200) vs saved, Ldyn rebuilt from the saved Hvectnoshock",
+   "ours": 6.677185661429141e-05,
+   "reference": 0.0,
+   "abs_diff": 6.677185661429141e-05,
+   "tol": 0.001,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/C/Ljn_hat0",
+   "kind": "solver",
+   "what": "Ljn_hat0 (22x87x200) vs saved, Ldyn rebuilt from the saved Hvectnoshock",
+   "ours": 1.987970383540713e-05,
+   "reference": 0.0,
+   "abs_diff": 1.987970383540713e-05,
+   "tol": 0.001,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/B/Ymax",
+   "kind": "solver",
+   "what": "Ymax = max |Ynew - Yt| after one outer iteration from the saved Hvectnoshock (temporary equilibria from the saved Ldyn); the algorithm stops when this is <= 1e-3",
+   "ours": 0.0009483884175363055,
+   "reference": 0.0,
+   "abs_diff": 0.0009483884175363055,
+   "tol": 0.001,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "BC/C/Ymax",
+   "kind": "solver",
+   "what": "same, literal one-iteration run (everything recomputed from the saved Hvectnoshock)",
+   "ours": 0.0009438214611470208,
+   "reference": 0.0,
+   "abs_diff": 0.0009438214611470208,
+   "tol": 0.001,
+   "status": "PASS",
+   "note": "authors' README comment: 'the algorithm converges in one iteration if this solution is used as initial conditions'"
+  },
+  {
+   "id": "BC/info/iterations",
+   "kind": "info",
+   "what": "wage iterations per temporary equilibrium (pass B): mean / max",
+   "ours": 18.075757575757574,
+   "reference": null,
+   "abs_diff": null,
+   "tol": null,
+   "status": "INFO",
+   "note": "max 87; 43s for both passes on 2 workers"
+  }
+ ],
+ "missing": [],
+ "seconds": 43.064366098999926,
+ "Ymax": {
+  "B": 0.0009483884175363055,
+  "C": 0.0009438214611470208
+ }
+}

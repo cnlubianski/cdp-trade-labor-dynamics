@@ -1,0 +1,12 @@
+step,authors_script,reads,section,writes_or_produces,our_stage
+0,"Base_year.m (+ data.m, solvewnew.m, P_h_om.m, Dinprime.m, expenditurenew.m, GMCnew.m)","raw data: xbilat.txt, IO_tables.txt, GO.txt, gamma.txt, B.txt, B_row.txt",README section 2,"Base_year.mat (initial allocations, year 2000)",base_year
+1,"Baseline_economy_constant_fundamentals.m (+ solve_cf, P_h_om_cf, Dinprime_cf, expenditure_cf, GMC_cf)","Base_year.mat, L0.csv, mu0.csv",Extensions/Constant_fundamentals,Baseline_economy_constant_fundamentals.mat (re-derived in stage baseline_const),"ex1_const, ex2"
+2,Example_1_constant_fundamentals.m,Baseline_economy_constant_fundamentals.mat (Ldyn),Example 1.1,Figures S.2-S.7,ex1_const
+3,"Counterfactual_economy_constant_fundamentals_Example_2.m (+ solve_tvf, P_h_om_tvf, Dinprime_tvf, expenditure_tvf, GMC_tvf)","Base_year.mat, L0.csv, mu0.csv, ome00_4.mat",Example 2,Counterfactual_economy_constant_fundamentals_Example_2.mat (shipped; we do not re-solve),ex2
+4,Example_2.m,Baseline_economy_constant_fundamentals.mat + Counterfactual_economy_constant_fundamentals_Example_2.mat,Example 2,Figures S.14-S.20,ex2
+5,"Step_1_data.m -> Step_2_Baseline_00_07.m -> Step_3_Baseline_2007_forward.m -> Step_4_Baseline.m (authors' baseline solve, time-varying fundamentals)","xbilat2000-2007.csv, mu.mat, Base_year.mat; Baseline_2000_2007_economy_actual*.mat, Baseline_2007.mat, Baseline_economy_2007_forward.mat (intermediate)",Example 1.2,"Baseline_economy.mat (693 MB; too large for the workspace transfer: Ldyn is rebuilt from mu.mat + Baseline_2007.mat, see baseline_tv.py, or read from a small Ldyn extract)","ex1_tv, ex3"
+6,Example_1_time_varying_fundamentals.m,"Baseline_economy.mat (series_mu, L0_initial, ...)",Example 1.2,Figures S.8-S.13,ex1_tv
+7,Counterfactual_Example_3.m (+ same *_tvf helpers),"Baseline_economy.mat, Base_year.mat, V from the saved .mat as starting guess",Example 3,"Counterfactual_economy_Example_3.mat (shipped, 289 MB, MATLAB v7.3)",ex3
+9,Employment_effects.m (main paper),Baseline_economy.mat (Ldyn) + Counterfactual_economy.mat (without the China shock),main paper Sections 5.1,"Figures 1-6, 9, A8.1",main
+10,"Welfare_effects.m, Adjustment_costs.m, Welfare_short_long_run.m (main paper)","diag(series_mu) of Baseline_economy.mat, Counterfactual_economy.mat (mu, rwage, realwages), L0_zero_nonem.csv, ROWnew.txt",main paper Sections 5.2-5.2.1,"Figures 10, 11, 12, 13, 14, WM, WS, ACM, ACS",welfare
+8,Employment_effects_Example_3.m,Baseline_economy.mat + Counterfactual_economy_Example_3.mat (Ldyn),Example 3,Figures S.21-S.27,ex3

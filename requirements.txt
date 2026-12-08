@@ -1,0 +1,7 @@
+# Versions I used (Python 3.13). Nothing here is picky, older releases should be fine.
+numpy>=1.26
+scipy>=1.11
+pandas>=2.0
+matplotlib>=3.8
+pytest            # replication/tests only
+pdfplumber        # only for the figure-digitising stage of the replication (run_all.sh --only digitize)

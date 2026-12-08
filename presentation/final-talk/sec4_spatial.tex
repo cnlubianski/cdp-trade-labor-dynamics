@@ -1,0 +1,317 @@
+% ======================= PART IV. THE SPATIAL MARGIN, WRAP-UP, AND THE IPUMS SLIDE =======================
+
+% ---------- 31. The nested logit ----------
+\begin{frame}[label=slnested]{The spatial margin: a nested logit in which a state is a nest}
+  \appbuttons{\appbtn{appnestedrec}{A3 Nested recursion}\appbtn{appnested}{A7 All nested solves}}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \begin{tikzpicture}[x=1cm, y=1cm]
+        \node[stage, text width=4.6cm] (root) at (3.2,3.1) {worker in (Ohio, textiles) chooses next period's market};
+        \node[stageblue, text width=1.35cm, font=\scriptsize] (s1) at (0.8,1.45) {Ohio};
+        \node[stageblue, text width=1.35cm, font=\scriptsize] (s2) at (3.2,1.45) {Texas};
+        \node[stageblue, text width=1.35cm, font=\scriptsize] (s3) at (5.6,1.45) {$\ldots$ (50 states)};
+        \foreach \i in {1,2,3} { \node[stage, text width=1.35cm, minimum height=0.55cm, font=\tiny] (k\i) at (\i*2.4-1.6,0.0) {23 sectors (incl.\ non-employment)}; }
+        \draw[arrrust] (root) -- node[lab, left, pos=0.4, text=rust] {state: $\nu_g=\nu_s/\lambda$} (s1);
+        \draw[arrrust] (root) -- (s2);
+        \draw[arrrust] (root) -- (s3);
+        \draw[arr] (s1) -- node[lab, right, text=navy] {sector: $\nu_s$} (k1);
+        \draw[arr] (s2) -- (k2);
+        \draw[arr] (s3) -- (k3);
+        \node[lab, anchor=west, text=black!70] at (-0.4,-0.9) {$P(\text{state }m,\text{ sector }k\mid i)=P(m\mid i)\,P(k\mid m,i)$};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \begin{block}{One new parameter}
+        \footnotesize
+        $\lambda=\nu_s/\nu_g\in(0,1]$. We fix $\nu_s=\hat\nu$ (the estimate comes from moves \emph{across sectors}) and let the state-level dispersion rise.\\[3pt]
+        \setlength{\tabcolsep}{4pt}
+        \begin{tabular}{@{}lccccc@{}}
+          $\lambda$ & 1 & 0.8 & 0.6 & 0.4 & 0.2\\
+          $\nu_g$ & 5.34 & 6.68 & 8.91 & 13.36 & 26.72
+        \end{tabular}
+      \end{block}
+      \inwords{$\lambda=1$ is CDP's logit. Smaller $\lambda$: flows \emph{across states} respond less to value differences than flows across sectors within a state.}
+    \end{column}
+  \end{columns}
+  \source{Own implementation of the nested recursion in CDP's hat algebra; equations in the appendix.}
+\end{frame}
+\note{The spatial margin. In CDP's logit a worker picks from all 1,150 markets using one scale. In the nested logit the worker picks in two stages: first a state, which is the nest, then a sector within that state, including non-employment. Each stage has its own dispersion. Within a state the dispersion is nu s, which I fix at the estimate, 5.3436, because that estimate was identified from moves across sectors. Across states the dispersion is nu g, which equals nu s divided by lambda, so lambda is between zero and one, and equal to one is exactly CDP's logit. As lambda falls, the state-level dispersion rises: at lambda equal to 0.2, nu g is about 26.7. In plain terms, a larger dispersion means that the choice responds less to differences in value, so moving across states becomes less responsive than switching sector in place. I ran lambda equal to 0.8, 0.6, 0.4 and 0.2, all at nu s equal to the estimate. Two things to keep in mind. First, lambda is not estimated; it is a sensitivity parameter, and the runs say what would change if the geographic margin were stickier, not what the true value is. Second, the numbers here are for one value of nu s; I did not run a joint grid in both parameters. The probabilities factor as the probability of the state times the probability of the sector given the state, as written under the tree. The recursion in the hat algebra is in the appendix.}
+
+% ---------- 32. Same total, different people ----------
+\begin{frame}[label=sllambda]{A stickier geography leaves the total alone and adds losers}
+  \appbuttons{\appbtn{appnested}{A7 All nested solves}}
+  \begin{columns}[T]
+    \begin{column}{0.33\textwidth}
+      {\scriptsize\bfseries Aggregate welfare (\%)}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=4.8cm, x dir=reverse, xmin=0.15, xmax=1.05, ymin=0, ymax=0.25, xtick={1,0.6,0.2}, ytick={0,0.1,0.2}, xlabel={$\lambda$}, clip=false]
+          \addplot[navy, no marks] table[x=lam, y=agg_welfare_pct, col sep=comma] {data/grid_nested.csv};
+          \addplot[only marks, mark=*, mark size=1.9pt, navy] table[x=lam, y=agg_welfare_pct, col sep=comma] {data/grid_nested.csv};
+          \node[anchor=south, font=\tiny, text=navy] at (axis cs:0.6,0.185) {0.175 at every $\lambda$};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      {\scriptsize\bfseries Labor markets losing (\%)}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=4.8cm, x dir=reverse, xmin=0.15, xmax=1.05, ymin=0, ymax=13, xtick={1,0.6,0.2}, ytick={0,5,10}, xlabel={$\lambda$}, clip=false]
+          \addplot[rust, no marks] table[x=lam, y=share_loss_ss_pct, col sep=comma] {data/grid_nested.csv};
+          \addplot[cblue, no marks] table[x=lam, y=share_loss_pct, col sep=comma] {data/grid_nested.csv};
+          \addplot[only marks, mark=*, mark size=1.9pt, rust] table[x=lam, y=share_loss_ss_pct, col sep=comma] {data/grid_nested.csv};
+          \addplot[only marks, mark=*, mark size=1.9pt, cblue] table[x=lam, y=share_loss_pct, col sep=comma] {data/grid_nested.csv};
+          \node[anchor=south west, font=\tiny, text=rust] at (axis cs:0.95,11.3) {long run: 5.0 $\to$ 11.0};
+          \node[anchor=north west, font=\tiny, text=cblue] at (axis cs:0.95,2.4) {transition: 3.7 $\to$ 4.9};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.33\textwidth}
+      {\scriptsize\bfseries Worst-hit market (\%)}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, height=4.8cm, x dir=reverse, xmin=0.15, xmax=1.05, ymin=-1.4, ymax=0, xtick={1,0.6,0.2}, ytick={-1.2,-0.8,-0.4,0}, xlabel={$\lambda$}, clip=false]
+          \addplot[navy, no marks] table[x=lam, y=min_welfare_pct, col sep=comma] {data/grid_nested.csv};
+          \addplot[only marks, mark=*, mark size=1.9pt, navy] table[x=lam, y=min_welfare_pct, col sep=comma] {data/grid_nested.csv};
+          \node[anchor=north west, font=\tiny, text=navy] at (axis cs:0.95,-0.82) {$-0.77\to-1.12$};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{1pt}
+  \begin{columns}[T]
+    \begin{column}{0.60\textwidth}
+      \begin{itemize}\footnotesize
+        \setlength{\itemsep}{0.2em}
+        \item All at $\nu_s=\hat\nu$; $\lambda=1$ is CDP's logit; each dot is an exact solve.
+        \item Long-run effect on manufacturing share: $-0.364$ ($\lambda=1$) to $-0.362$ ($\lambda=0.2$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \inwords{Same total, different people: the sum barely moves, the distribution does.}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{This is the main spatial result, in three panels with lambda on the horizontal axis. Lambda falls to the right: the left end, one, is CDP's logit; the right end, 0.2, is a much stickier geography. Each dot is an exact solve at the estimated nu for the sector margin. Left panel: aggregate welfare. It is 0.175 percent at every lambda; the line is flat, and I have set the vertical axis to start at zero so that the flatness is not exaggerated. The long-run effect on the manufacturing share is also flat: minus 0.364 percentage points at lambda equal to one, minus 0.362 at 0.2. Middle panel: the share of labor markets that lose. In the long run it rises from 5.0 percent to 11.0 percent; over the whole transition, from 3.7 to 4.9 percent. Right panel: the worst-hit market goes from minus 0.77 to minus 1.12 percent. So geography does the same thing as nu in kind, but not in aggregate: totals are unchanged, and who loses changes. I would not interpret this as an estimate of anything; it is a sensitivity analysis.}
+
+% ---------- 33. Tail comparison and maps ----------
+\begin{frame}[label=sllamtail]{Where the extra losers are: the same tail, thicker, in more states}
+  \appbuttons{\appbtn{appnested}{A7 All nested solves}}
+  \begin{columns}[T]
+    \begin{column}{0.40\textwidth}
+      {\footnotesize Share of markets below $x\le0$, at $\hat\nu$ (\%)}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, width=4.6cm, height=5.2cm, xlabel={welfare change $x$ (\%)}, ylabel={share below $x$ (\%)}, xmin=-1.2, xmax=0, ymin=0, ymax=6,
+                     xtick={-1,-0.5,0}, ytick={0,2,4,6}, clip=false]
+          \addplot[cblue, no marks, const plot] table[x=right, y=cum, col sep=comma, restrict expr to domain={\thisrow{right}}{-1.7:0.001}] {data/hist_5.3436.csv};
+          \addplot[rust, no marks, const plot] table[x=right, y=cum, col sep=comma, restrict expr to domain={\thisrow{right}}{-1.7:0.001}] {data/hist_lam0.2.csv};
+          \node[anchor=west, font=\scriptsize, text=cblue] at (axis cs:0.03,3.65) {$\lambda=1$: 3.7\%};
+          \node[anchor=west, font=\scriptsize, text=rust] at (axis cs:0.03,4.87) {$\lambda=0.2$: 4.9\%};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      \centering
+      \begin{tabular}{@{}c@{\hspace{3mm}}c@{}}
+        {\scriptsize\bfseries $\lambda=1$: 42 markets, 29 states} & {\scriptsize\bfseries $\lambda=0.2$: 56 markets, 33 states}\\[1pt]
+        \begin{tikzpicture}[x=1cm,y=1cm,scale=0.92] \input{data/tiles_5.3436.tex} \end{tikzpicture} &
+        \begin{tikzpicture}[x=1cm,y=1cm,scale=0.92] \input{data/tiles_lam0.2.tex} \end{tikzpicture}
+      \end{tabular}\\[3pt]
+      {\scriptsize color = losing markets in the state, 0 to 4 (same scale as before)}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{itemize}\footnotesize
+    \setlength{\itemsep}{0.2em}
+    \item $\lambda=0.2$ adds 14 losing markets and 4 states; the maximum in one state goes from 3 to 4.
+    \item The losing markets remain small: they hold 0.35\% of initial employment (0.23\% at $\lambda=1$).
+  \end{itemize}
+\end{frame}
+\note{On the left, the same cumulative-tail chart as before, now comparing the logit, in blue, with lambda equal to 0.2, in red, at the estimated nu. The right ends are the shares of markets that lose: 3.7 and 4.9 percent over the transition, which are 42 and 56 markets. The red curve is above the blue one all the way left of zero, meaning more markets below any given loss. On the right, the tile maps by state for the two cases, with the same color scale as the earlier maps. With the stickier geography, 56 markets in 33 states lose, against 42 in 29; the most in any one state goes from three to four. The losing markets are still small: together 0.35 percent of initial employment, compared with 0.23 percent in the logit. As before, these are counts of markets, and I have not investigated why particular states appear.}
+
+% ---------- 34. What changes and what does not ----------
+\begin{frame}[label=slspatialsum]{Summary of the spatial margin: totals and speed unchanged, distribution not}
+  \appbuttons{\appbtn{appnested}{A7 All nested solves}}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \footnotesize
+      \begin{tabular}{@{}L{3.1cm}ccL{1.2cm}@{}}
+        \toprule & $\lambda=1$ & $\lambda=0.2$ & \\ \midrule
+        Aggregate welfare (\%) & 0.1750 & 0.1748 & same\\[2pt]
+        Manufacturing welfare (\%) & 0.128 & 0.123 & small\\[2pt]
+        Long-run manuf.\ share effect (pp) & $-0.364$ & $-0.362$ & same\\[2pt]
+        Losing, transition (\%) & 3.65 & 4.87 & +33\%\\[2pt]
+        Losing, long run (\%) & 4.96 & 11.04 & $2.2\times$\\[2pt]
+        Worst-hit market (\%) & $-0.77$ & $-1.12$ & deeper\\[2pt]
+        Years to 90\% of effect & 10.0 & 9.75 & same\\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      {\footnotesize Effect on the manufacturing share (pp)}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, width=6.2cm, height=4.4cm, xlabel={year}, xmin=2000, xmax=2050, ymin=-0.42, ymax=0.02, xtick={2000,2020,2040}, ytick={-0.4,-0.2,0}, clip=false]
+          \addplot[cblue, no marks] table[x=year, y=eff_nuh, col sep=comma] {data/manuf_paths.csv};
+          \addplot[rust, dashed, no marks] table[x=year, y=eff_lam0.2, col sep=comma] {data/manuf_paths.csv};
+          \node[anchor=south west, font=\tiny, text=black!70] at (axis cs:2022,-0.25) {$\lambda=1$ and $\lambda=0.2$};
+          \node[anchor=south west, font=\tiny, text=black!70] at (axis cs:2022,-0.285) {overlap almost exactly};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{3pt}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Caveat on the design}
+        \scriptsize Only $\lambda$ varies (at $\nu_s=\hat\nu$). A joint grid in $(\nu_s,\lambda)$ would show whether the two margins interact. Not run.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Numerical cost}
+        \scriptsize Small $\lambda$ was harder: 77 goods-market Jacobian rebuilds at $\lambda=0.2$ (24 at 0.4, none at the other points).
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{A one-slide summary of the spatial runs, comparing lambda equal to one with lambda equal to 0.2. Aggregate welfare, 0.1750 and 0.1748: the same. Manufacturing welfare, 0.128 and 0.123: a small change. The long-run effect on the manufacturing share, minus 0.364 and minus 0.362: the same. The share of losing markets over the transition rises by a third, from 3.65 to 4.87 percent, and in the long run it more than doubles, from 4.96 to 11.04. The worst-hit market goes from minus 0.77 to minus 1.12. And the speed: the time for the manufacturing effect to reach 90 percent of its long-run size is 40 quarters at lambda equal to one and 39 at 0.2, which is ten years versus 9.75; the chart on the right shows the two paths overlapping, so geography does not change the speed of the aggregate adjustment, though I have only looked at the aggregate manufacturing share. Two boxes at the bottom. First, the design: I vary only lambda, at the estimated nu for the sector margin; I did not run a joint grid in both, so I cannot say whether they interact. Second, the numerical cost: the nested runs were harder, needing 77 rebuilds of the goods-market Jacobian at lambda equal to 0.2, 24 at 0.4, and none at the other points. A rebuild is triggered when the solver for the goods markets fails to reach its tolerance with the saved inverse Jacobian. I did not investigate why the nested case needs more rebuilds.}
+
+% ---------- 35. Claims table ----------
+\begin{frame}[label=slclaims]{What we can claim, and on what evidence}
+  \appbuttons{\appbtn{appqa}{A14 Questions}}
+  \scriptsize
+  \begin{tabular}{@{}L{5.0cm}L{4.6cm}L{2.6cm}@{}}
+    \toprule \textbf{Claim} & \textbf{Evidence} & \textbf{Status}\\ \midrule
+    At $\hat\nu$ the aggregate gain is 0.175\%; the authors' 0.172\% is right to their precision & exact solution, residual $<10^{-8}$ & measured\\[2pt]
+    The authors' stopping rules leave real-wage errors up to $1.6\times10^{-3}$ and value-path errors up to 0.085 & checks against their saved paths & measured\\[2pt]
+    Aggregate welfare is positive and between 0.094 and 0.213\% for $\nu\in[1.5,12]$; 95\% range 0.107 to 0.209 from $\nu$ uncertainty & 12 exact solves, interpolated in $1/\nu$ (leave-one-out error $\le0.25\%$) & measured and interpolated\\[2pt]
+    The share of losing markets rises 5.5$\times$ (transition) or 45$\times$ (long run) across the window & same solves; the count is a threshold statistic (interpolation error up to 10\% and 26\%) & measured, noisier\\[2pt]
+    Losing markets are small: 0.23\% of initial employment at $\hat\nu$ & result files, weights as in aggregate welfare & measured, not explored\\[2pt]
+    A stickier geography leaves the total unchanged and raises long-run losers from 5\% to 11\% & four nested solves at $\nu_s=\hat\nu$ & measured, one slice\\[2pt]
+    Why welfare rises with $\nu$; why low-$\nu$ starts fail; whether the solution is unique & not tested & open\\[2pt]
+    A state-level estimate of the geographic elasticity & IPUMS flows give an uninformative, wrong-signed estimate & not available\\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+\note{This table is the honest scope of the project, claim by claim. The first two rows are measured directly against the authors' saved solution: the headline matches, and their stopping rules leave errors much larger than the tolerances suggest. The third and fourth rows are the grid results; they rely on twelve exact solves and an interpolation, and the leave-one-out error is at most a quarter of a percent for the aggregate, and up to ten percent over the transition and twenty-six percent in the long run for the share of losing markets. The fifth row, that losing markets are small, is something I computed from the result files for these slides; I have not explored it further. The sixth row is the spatial result, which is one slice: four nested solves at the estimated nu. The last two rows are what I cannot claim: the economic reasons behind the pattern in nu, the reason low-nu starts fail, and whether the solution is unique are not tested; and the state-level estimate of the geographic elasticity did not work. I would present these two rows out loud, because they tell the audience where the edge of the work is.}
+
+% ---------- 36. Limitations ----------
+\begin{frame}[label=sllimits]{Limitations, stated plainly}
+  \appbuttons{\appbtn{appqa}{A14 Questions}}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \begin{block}{About the standard errors}
+        \footnotesize
+        \begin{itemize}
+          \setlength{\itemsep}{0.2em}
+          \item They carry only the uncertainty in $\nu$; other parameters and the model itself are taken as known.
+          \item Interpolation in $1/\nu$ has its own error, up to 10\% (transition) and 26\% (long run) for the share of losers.
+          \item The window $[1.5,12]$ truncates 12.6\% of the normal's mass.
+        \end{itemize}
+      \end{block}
+      \begin{block}{About the spatial margin}
+        \footnotesize
+        \begin{itemize}
+          \setlength{\itemsep}{0.2em}
+          \item $\lambda$ is a sensitivity parameter, not an estimate.
+          \item $\nu_s$ is held at $\hat\nu$; no joint grid.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \begin{alertblock}{About the numerical work}
+        \footnotesize
+        \begin{itemize}
+          \setlength{\itemsep}{0.2em}
+          \item Uniqueness is not proven: continuation finds solutions near neighbours.
+          \item The cause of the failure at small $\nu$ is a hypothesis; the $\nu=2.0$ log was not read closely.
+          \item The Jacobian's spectrum was not analysed; the damped-iteration comparison uses a toy problem.
+          \item Timing and evaluation counts come from one laptop, partly with parallel jobs; counters for $\nu=2.5$, $7$ and $\lambda=0.6$ undercount (restarts).
+        \end{itemize}
+      \end{alertblock}
+      \begin{alertblock}{About the data}
+        \footnotesize The state-flow estimator was not validated by simulation, so I cannot say whether its failure is the data or the method.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+\note{These are the limitations, in four groups. On the standard errors: they reflect only the uncertainty in nu. The model, the other parameters and the data are treated as known. The interpolation adds its own error. The window truncation removes 12.6 percent of the normal's mass, which is the part of the distribution below 1.5 and above 12. On the spatial margin: lambda is a sensitivity parameter, and nu s is fixed. On the numerical work: I have not proved that the solution is unique; continuation walks from solution to neighbouring solution, so it finds the one near the neighbour. The cause of the small-nu failure is a hypothesis, and I did not read the failure log at nu equal to 2.0 closely. I did not analyse the spectrum of the Jacobian for the real problem; the comparison of damped iteration and Newton uses a toy problem, which shows the mechanism but not the actual convergence rate of the original algorithm. Timing and counts come from one laptop, partly with several jobs running at once, so they are not benchmarks, and the counters for three runs undercount because those runs were restarted from checkpoints. On the data: the state-flow estimator was never tested on simulated data, so I cannot separate whether the failed estimate reflects the data or the method.}
+
+% ---------- 37. Next steps ----------
+\begin{frame}{Next steps}
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \begin{enumerate}\footnotesize
+        \setlength{\itemsep}{0.5em}
+        \item \textbf{Validate the state-flow estimator by simulation:} generate flows from the model at known $\nu$ and see if the code recovers it.
+        \item \textbf{Joint grid in $(\nu_s,\lambda)$,} to see whether the margins interact.
+        \item \textbf{Find which markets flip} between the authors' solution and ours, and why.
+        \item \textbf{Denser grid} where the curves bend ($\nu<4$), to shrink interpolation error for counts.
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{enumerate}\footnotesize
+        \setcounter{enumi}{4}
+        \setlength{\itemsep}{0.5em}
+        \item \textbf{Other data for the geographic elasticity:} tax-based migration flows rather than the ACS.
+        \item \textbf{Weight the losers:} report welfare by workers, not by markets, alongside counts.
+        \item \textbf{Test uniqueness:} restart from random or perturbed starts at a few $\nu$.
+      \end{enumerate}
+    \end{column}
+  \end{columns}
+  \vspace{4pt}
+  \begin{alertblock}{Order of priority}
+    \footnotesize Items 1 and 5 decide whether $\lambda$ can be anchored in data; item 3 decides how much of the 38 versus 42 difference is solver error.
+  \end{alertblock}
+\end{frame}
+\note{Next steps, roughly in order of value. First, a simulation study of the state-flow estimator: generate flows from the model at a known nu, push them through the same estimation code, and see whether it recovers the truth. That separates a data problem from a method problem, and it is the cheapest of the list. Second, a joint grid in the two parameters. Third, trace which markets flip between the authors' solution and ours. Fourth, more grid points below nu of four, where the curves bend. Fifth, other data for the geographic elasticity, for example tax-based migration flows, which cover moves between states without the survey sampling issues of the ACS; I have not looked at those data. Sixth, report welfare weighted by workers as well as counts of markets. Seventh, a uniqueness test from perturbed starting points. The box at the bottom says which of these I would do first and why.}
+
+% ---------- 38. Take-aways ----------
+\begin{frame}[label=sltakeaways]{Take-aways}
+  \appbuttons{\appbtn{appqa}{A14 Questions}\appbtn{appcontents}{Appendix contents}}
+  \begin{enumerate}\small
+    \setlength{\itemsep}{0.7em}
+    \item \textbf{The headline survives an exact solve.} At $\hat\nu$: 0.175\% against the authors' 0.172\%; the count of losing markets moves from 38 to 42.
+    \item \textbf{$\nu$ matters for who loses, much less for the total.} Aggregate welfare stays between 0.09 and 0.21\%; the share of losing markets rises 5.5 to 45 times across the plausible range.
+    \item \textbf{A stickier geography does the same.} Totals unchanged; long-run losers rise from 5\% to 11\%.
+    \item \textbf{Exactness is feasible.} Newton--Krylov solves 217,800 unknowns in about 50 minutes; small $\nu$ needs continuation.
+    \item \textbf{Scope.} Standard errors carry only $\nu$-uncertainty; the losers are small markets (0.23\% of employment at $\hat\nu$).
+  \end{enumerate}
+\end{frame}
+\note{The five take-aways. One: the headline survives an exact solve. Two: nu matters a lot for who loses and much less for the total. Three: a stickier geography does the same thing: the totals do not move, the number of long-run losers more than doubles. Four: exact solutions are feasible with Newton-Krylov in about fifty minutes per solve when the machine is not shared, but small nu needs continuation. Five: the scope. The standard errors carry only the uncertainty in nu, and the markets that lose are small. If I have only one sentence at the end: the paper's aggregate conclusion is robust to solver accuracy and to the value of nu, and what is fragile is the distribution of who loses. I should say clearly that the second part of that sentence is a statement about counts of markets.}
+
+% ---------- 39. Optional: IPUMS ----------
+\begin{frame}[label=slipums]{If there is time: why the state-flow estimate of the geographic elasticity failed}
+  \appbuttons{\appbtn{appstateflow}{A12 State-flow estimator}}
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \begin{tikzpicture}[x=1cm, y=1cm]
+        \node[stage, text width=2.3cm, font=\scriptsize] (a) at (0,3.0) {ACS 2005--19, ages 25--65};
+        \node[stage, text width=2.3cm, font=\scriptsize] (b) at (3.0,3.0) {state-to-state flows (1-year)};
+        \node[stage, text width=2.3cm, font=\scriptsize] (c) at (3.0,1.5) {transition matrix $51\times51$ (quarterly: power $\tfrac14$)};
+        \node[stage, text width=2.3cm, font=\scriptsize] (d) at (0,1.5) {state wage effects (stayers)};
+        \node[stagerust, text width=2.6cm, font=\scriptsize] (e) at (1.5,0.0) {IV regression of CDP's equation, 2-year lags as instruments};
+        \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (a) -- (d);
+        \draw[arr] (c) -- (e); \draw[arr] (d) -- (e);
+        \node[lab, anchor=west] at (3.9,0.0) {n = 17,102 pair-years;\\ 1,550 state pairs};
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      {\footnotesize Wage coefficient (should equal $\beta/\nu$) with 95\% intervals}\\[1pt]
+      \begin{tikzpicture}
+        \begin{axis}[deck, width=5.6cm, height=3.6cm, xmin=-1.4, xmax=1.1, ymin=0.4, ymax=2.6, ytick={1,2}, yticklabels={quarterly,annual}, xtick={-1,-0.5,0,0.5,1}, clip=false, grid=major,
+                     y dir=reverse]
+          \addplot[only marks, mark=*, mark size=2pt, rust, error bars/.cd, x dir=both, x explicit, error bar style={line width=1pt}]
+            table[x=coef, y expr=\coordindex+1, x error expr=1.96*\thisrow{se}, col sep=comma] {data/ipums_forest.csv};
+          \draw[cblue, thick] (axis cs:0.185,0.45) -- (axis cs:0.185,2.55);
+          \node[anchor=south west, font=\tiny, text=cblue, align=left] at (axis cs:0.2,0.4) {$\beta/\hat\nu=0.185$};
+          \draw[black!55] (axis cs:0,0.4) -- (axis cs:0,2.6);
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{itemize}\footnotesize
+    \setlength{\itemsep}{0.2em}
+    \item Point estimates $-0.15$ (s.e.\ 0.55) and $-0.19$ (s.e.\ 0.52): the wrong sign, implying $\nu<0$. The intervals cover zero \emph{and} every value of $\beta/\nu$ on our grid (0.08 to 0.66).
+    \item So the data \textbf{neither confirm nor reject} $\hat\nu$, or any $\nu$ on the grid. The flow-persistence coefficient is near its theoretical value $\beta$ (1.03, 1.01), so the setup is not obviously broken.
+    \item What I cannot say: whether the problem is the data or the estimator. A simulation study would separate them.
+  \end{itemize}
+\end{frame}
+\note{This is the optional last slide, for the case that there is time to discuss. The question was whether public data can pin down the geographic elasticity, which would anchor lambda. The pipeline on the left: I streamed three ACS extracts, 2005 to 2019 for the estimation, people aged 25 to 65, and built one-year state-to-state flows from the migration questions; from those, a 51 by 51 transition matrix per year, with DC, converted to quarterly by taking the one-quarter matrix power; and state wage effects from the wages of people who did not move. Then I run the state-level analogue of the authors' estimating equation: the log flow ratio on the log of next period's flow ratio and the log wage ratio, using two-year lags as instruments, with pair fixed effects. The coefficient on the wage ratio is the object: theory says it equals beta over nu, so about 0.185 at the estimated nu. I get minus 0.15 with a clustered standard error of 0.55 in the quarterly version, and minus 0.19 with 0.52 in the annual version. Those are the wrong sign, which would imply a negative nu. The intervals, in the chart, are very wide: they cover zero, they cover 0.185, and they cover everything from 0.08 to 0.66, which is the range of beta over nu across my grid, so the data neither confirm nor reject the estimate. I should not describe the result as a confirmation of the starting parameters; it is silent. The one reassuring diagnostic is that the coefficient on the flow term is near beta, 1.03 and 1.01, so the setup is not obviously broken. What I cannot tell is whether the failure is the data or the estimator, because I have not run the estimator on simulated data. That is the first item in the next steps. The data cannot be redistributed, since the IPUMS extracts have a license, so the replication package includes the code but not the extracts.}

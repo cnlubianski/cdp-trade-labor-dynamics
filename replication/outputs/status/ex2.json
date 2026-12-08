@@ -1,0 +1,379 @@
+{
+ "example": "ex2",
+ "status": "RAN",
+ "missing": [],
+ "figures": [
+  {
+   "fig": 14,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex2/Figure_14.pdf",
+    "outputs/figures/ex2/Figure_14.png"
+   ]
+  },
+  {
+   "fig": 15,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex2/Figure_15.pdf",
+    "outputs/figures/ex2/Figure_15.png"
+   ]
+  },
+  {
+   "fig": 16,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex2/Figure_16.pdf",
+    "outputs/figures/ex2/Figure_16.png"
+   ]
+  },
+  {
+   "fig": 17,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex2/Figure_17.pdf",
+    "outputs/figures/ex2/Figure_17.png"
+   ]
+  },
+  {
+   "fig": 18,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex2/Figure_18.pdf",
+    "outputs/figures/ex2/Figure_18.png"
+   ]
+  },
+  {
+   "fig": 19,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex2/Figure_19.pdf",
+    "outputs/figures/ex2/Figure_19.png"
+   ]
+  },
+  {
+   "fig": 20,
+   "status": "RAN",
+   "files": [
+    "outputs/figures/ex2/Figure_20.pdf",
+    "outputs/figures/ex2/Figure_20.png"
+   ]
+  }
+ ],
+ "comparison": [
+  {
+   "id": "S.14/Manufacturing/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 1.4108209089869206e-05,
+   "reference": 0.0,
+   "abs_diff": 1.4108209089869206e-05,
+   "tol": 0.012499786095824996,
+   "status": "PASS",
+   "note": "axis range 2.5"
+  },
+  {
+   "id": "S.14/Services/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 1.2585185217517392e-05,
+   "reference": 0.0,
+   "abs_diff": 1.2585185217517392e-05,
+   "tol": 0.01249978609582513,
+   "status": "PASS",
+   "note": "axis range 2.5"
+  },
+  {
+   "id": "S.14/W & Retail/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 4.114353787443292e-06,
+   "reference": 0.0,
+   "abs_diff": 4.114353787443292e-06,
+   "tol": 0.0007499887669614403,
+   "status": "PASS",
+   "note": "axis range 0.15"
+  },
+  {
+   "id": "S.14/Construction/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 5.06490713814145e-06,
+   "reference": 0.0,
+   "abs_diff": 5.06490713814145e-06,
+   "tol": 0.0009999704496808847,
+   "status": "PASS",
+   "note": "axis range 0.2"
+  },
+  {
+   "id": "S.14/Manufacturing/counterfactual",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 1.4917209787412844e-05,
+   "reference": 0.0,
+   "abs_diff": 1.4917209787412844e-05,
+   "tol": 0.012499786095824996,
+   "status": "PASS",
+   "note": "axis range 2.5"
+  },
+  {
+   "id": "S.14/Services/counterfactual",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 1.7061307637789014e-05,
+   "reference": 0.0,
+   "abs_diff": 1.7061307637789014e-05,
+   "tol": 0.01249978609582513,
+   "status": "PASS",
+   "note": "axis range 2.5"
+  },
+  {
+   "id": "S.14/W & Retail/counterfactual",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 4.004907010468628e-06,
+   "reference": 0.0,
+   "abs_diff": 4.004907010468628e-06,
+   "tol": 0.0007499887669614403,
+   "status": "PASS",
+   "note": "axis range 0.15"
+  },
+  {
+   "id": "S.14/Construction/counterfactual",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 5.0183707811513045e-06,
+   "reference": 0.0,
+   "abs_diff": 5.0183707811513045e-06,
+   "tol": 0.0009999704496808847,
+   "status": "PASS",
+   "note": "axis range 0.2"
+  },
+  {
+   "id": "S.15/Manufacturing/effect",
+   "kind": "curve",
+   "what": "max |ours - authors| over 53 pts",
+   "ours": 9.309212428476599e-06,
+   "reference": 0.0,
+   "abs_diff": 9.309212428476599e-06,
+   "tol": 0.0029999624214886427,
+   "status": "PASS",
+   "note": "axis range 0.6"
+  },
+  {
+   "id": "S.15/Services/effect",
+   "kind": "curve",
+   "what": "max |ours - authors| over 53 pts",
+   "ours": 5.632993612836312e-06,
+   "reference": 0.0,
+   "abs_diff": 5.632993612836312e-06,
+   "tol": 0.0020001354523689835,
+   "status": "PASS",
+   "note": "axis range 0.4"
+  },
+  {
+   "id": "S.15/W & Retail/effect",
+   "kind": "curve",
+   "what": "max |ours - authors| over 53 pts",
+   "ours": 3.3161436699402635e-07,
+   "reference": 0.0,
+   "abs_diff": 3.3161436699402635e-07,
+   "tol": 7.499906053721607e-05,
+   "status": "PASS",
+   "note": "axis range 0.015"
+  },
+  {
+   "id": "S.15/Construction/effect",
+   "kind": "curve",
+   "what": "max |ours - authors| over 54 pts",
+   "ours": 1.8834056113303799e-06,
+   "reference": 0.0,
+   "abs_diff": 1.8834056113303799e-06,
+   "tol": 0.00039998857205391497,
+   "status": "PASS",
+   "note": "axis range 0.08"
+  },
+  {
+   "id": "S.16/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 12 bars (worst: Transport Mfg.)",
+   "ours": 0.0018135121878113392,
+   "reference": 0.0,
+   "abs_diff": 0.0018135121878113392,
+   "tol": 0.4000115146040757,
+   "status": "PASS",
+   "note": "axis range 80"
+  },
+  {
+   "id": "S.17/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 50 bars (worst: Arkansas)",
+   "ours": 9.769249268432034e-07,
+   "reference": 0.0,
+   "abs_diff": 9.769249268432034e-07,
+   "tol": 0.070000001568,
+   "status": "PASS",
+   "note": "axis range 14"
+  },
+  {
+   "id": "S.18/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 50 bars (worst: Idaho)",
+   "ours": 2.10169261327664e-07,
+   "reference": 0.0,
+   "abs_diff": 2.10169261327664e-07,
+   "tol": 0.012500000280000007,
+   "status": "PASS",
+   "note": "axis range 2.5"
+  },
+  {
+   "id": "S.19/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 10 bars (worst: Real Estate)",
+   "ours": 0.0006687581685289601,
+   "reference": 0.0,
+   "abs_diff": 0.0006687581685289601,
+   "tol": 0.15000238323583123,
+   "status": "PASS",
+   "note": "axis range 30"
+  },
+  {
+   "id": "S.20/bars",
+   "kind": "bars",
+   "what": "max |ours - authors| over 50 bars (worst: South Carolina)",
+   "ours": 9.851778810521239e-07,
+   "reference": 0.0,
+   "abs_diff": 9.851778810521239e-07,
+   "tol": 0.070000001568,
+   "status": "PASS",
+   "note": "axis range 14"
+  },
+  {
+   "id": "T2.1a[replication]",
+   "kind": "text",
+   "what": "steady-state effect on manufacturing share (pp), 'about 0.42 pp' decline (S.2.1 p.10)",
+   "ours": -0.41540131809555125,
+   "reference": -0.42,
+   "abs_diff": 0.0045986819044487315,
+   "tol": 0.02,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T2.1b[replication]",
+   "kind": "text",
+   "what": "steady-state effect on services share (pp), 'about 0.35 pp' (S.2.1 p.10)",
+   "ours": 0.3614692871932834,
+   "reference": 0.35,
+   "abs_diff": 0.01146928719328344,
+   "tol": 0.02,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T2.1c[replication]",
+   "kind": "text",
+   "what": "computer & electronics share of manufacturing decline (%), 'about 43%' (S.2.1 p.10)",
+   "ours": 43.27226597961478,
+   "reference": 43.0,
+   "abs_diff": 0.2722659796147795,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T2.1d[replication]",
+   "kind": "text",
+   "what": "metals+furniture+textiles share (%), 'about 45%' (S.2.1 p.10)",
+   "ours": 43.45490707375642,
+   "reference": 45.0,
+   "abs_diff": 1.5450929262435835,
+   "tol": 1.0,
+   "status": "FAIL",
+   "note": ""
+  },
+  {
+   "id": "T2.1e[replication]",
+   "kind": "text",
+   "what": "California share of manufacturing decline (%), 'about 13%' (S.2.1 p.10-11)",
+   "ours": 12.740761576815709,
+   "reference": 13.0,
+   "abs_diff": 0.259238423184291,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T2.1f[replication]",
+   "kind": "text",
+   "what": "Texas share of manufacturing decline (%), 'about 7%' (S.2.1 p.10-11)",
+   "ours": 6.973631516369336,
+   "reference": 7.0,
+   "abs_diff": 0.02636848363066413,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T2.1g[replication]",
+   "kind": "text",
+   "what": "health share of non-manufacturing increase (%), 'about 22%' (S.2.1 p.12)",
+   "ours": 22.826848194870454,
+   "reference": 22.0,
+   "abs_diff": 0.826848194870454,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  },
+  {
+   "id": "T2.1h[replication]",
+   "kind": "text",
+   "what": "New York share of non-manufacturing increase (%), 'about 13%' (S.2.1 p.12)",
+   "ours": 13.103983045358218,
+   "reference": 13.0,
+   "abs_diff": 0.10398304535821801,
+   "tol": 1.0,
+   "status": "PASS",
+   "note": ""
+  }
+ ],
+ "notes": [],
+ "synthetic": false,
+ "headline_stats": {
+  "manuf_start": 16.52205700803056,
+  "manuf_ss": 15.28686287582012,
+  "manuf_change_pp": -1.2351941322104403,
+  "manuf_change_q55_pp": -1.2427524154149383,
+  "manuf_q55": 15.279304592615622,
+  "manuf_trough_pp": -1.24318651331419,
+  "serv_start": 60.88243270057083,
+  "serv_ss": 62.130526475252545,
+  "serv_change_pp": 1.2480937746817133,
+  "serv_change_q55_pp": 1.290267190181149,
+  "serv_q55": 62.17269989075198,
+  "serv_trough_pp": 0.0,
+  "whole_start": 14.98981179141166,
+  "whole_ss": 14.904158283873208,
+  "whole_change_pp": -0.08565350753844958,
+  "whole_change_q55_pp": -0.10249952422421715,
+  "whole_q55": 14.887312267187442,
+  "whole_trough_pp": -0.11423543981763096,
+  "const_start": 7.605698499986939,
+  "const_ss": 7.6784523650541185,
+  "const_change_pp": 0.0727538650671794,
+  "const_change_q55_pp": 0.0549847494580008,
+  "const_q55": 7.66068324944494,
+  "const_trough_pp": -0.013520555790257072,
+  "eff_manuf_ss_pp": -0.41540131809555125,
+  "eff_serv_ss_pp": 0.3614692871932834,
+  "eff_whole_ss_pp": 0.011590129853356057,
+  "eff_const_ss_pp": 0.04234190104892427,
+  "computer_contrib": 43.27226597961478,
+  "mft_contrib": 43.45490707375642,
+  "ny_manuf_contrib": 3.994225393451378,
+  "ca_manuf_contrib": 12.740761576815709,
+  "tx_manuf_contrib": 6.973631516369336,
+  "health_nonmanuf_contrib": 22.826848194870454,
+  "ny_nonmanuf_contrib": 13.103983045358218
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "categories": [
+  "Whole.& Ret.",
+  "Construction",
+  "Transp. Serv.",
+  "Inf. Serv.",
+  "Finance",
+  "Real Estate",
+  "Education",
+  "Health",
+  "Accom. & Food",
+  "Other Serv."
+ ],
+ "values": [
+  7.193801725302457,
+  8.969155970252245,
+  11.247670019307286,
+  3.3694534895065296,
+  2.100121356294892,
+  4.088018696541738,
+  9.119630265278303,
+  21.1969865274429,
+  8.225848891881714,
+  24.487782301396727
+ ],
+ "clipped": [
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false,
+  false
+ ],
+ "y_calibration_pairs": [
+  [
+   46.95,
+   25.0
+  ],
+  [
+   77.97,
+   20.0
+  ],
+  [
+   108.98,
+   15.0
+  ],
+  [
+   140.0,
+   10.0
+  ],
+  [
+   171.02,
+   5.0
+  ],
+  [
+   202.03,
+   0.0
+  ]
+ ],
+ "y_calibration_max_resid": 0.0006294509481676869,
+ "ylim_visible": [
+  -0.00034867266597871094,
+  25.000140627467463
+ ],
+ "figure": 26,
+ "label": "S.26",
+ "example": "ex3",
+ "kind": "bars",
+ "source_pdf": "Figure_26.pdf"
+}

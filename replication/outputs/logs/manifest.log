@@ -1,0 +1,10 @@
+  not shipped: inputs/ex1_tv/data/Baseline_economy_Ldyn.mat - derived
+  not shipped: inputs/main/data/Baseline_economy_diagmu.mat - derived
+  not shipped: inputs/main/data/Counterfactual_economy_welfare_inputs.mat - derived
+  external, sha256 verified: <supplement>/Counterfactual_economy_Example_3.mat
+  external, sha256 verified: <supplement>/Baseline_economy_constant_fundamentals.mat
+  external, sha256 verified: <supplement>/time_varying_fundamentals/Baseline_economy/Baseline_2007.mat
+  external, sha256 verified: <supplement>/Counterfactual_economy_Example_3.mat
+  external, sha256 verified: <supplement>/time_varying_fundamentals/Counterfactual_economy/Counterfactual_economy.mat
+  not shipped: (external) time_varying_fundamentals/Baseline_economy/Baseline_economy.mat - external (supplied in 4 pieces; sha256 of the re-joined file)
+  172 files verified, 0 problem(s)

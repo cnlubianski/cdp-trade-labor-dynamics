@@ -1,0 +1,47 @@
+# ---- Python ----
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# ---- Data that is not mine to post (see data/README.md for where to get it) ----
+# the authors' replication package, as copied into the replication folder by tools/populate_inputs.py
+replication/inputs/*
+!replication/inputs/MANIFEST.csv
+replication/reference/authors_figures/
+replication/outputs/work/
+replication/outputs/base_year/*.mat
+# everything else in data/ is a local copy of something downloaded (authors' package, IPUMS) or derived from it
+data/*
+!data/README.md
+# IPUMS extracts and anything built from them (IPUMS terms do not allow redistribution)
+*.csv.gz
+*.dat
+*.pkl
+usa_*.xml
+
+# ---- Big binaries, wherever they end up ----
+*.mat
+*.part[0-9]*
+*.zip
+
+# ---- Scratch files from the solvers ----
+nu-estimation/four-sector-sensitivity/H_*.npy
+
+# ---- LaTeX build files in the slides folder (slides.pdf and speaker-notes.pdf are the ones I keep) ----
+presentation/**/*.aux
+presentation/**/*.log
+presentation/**/*.nav
+presentation/**/*.out
+presentation/**/*.snm
+presentation/**/*.toc
+presentation/**/*.vrb
+presentation/**/*.fls
+presentation/**/*.fdb_latexmk
+presentation/final-talk/main.pdf
+presentation/final-talk/main_notes.pdf
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

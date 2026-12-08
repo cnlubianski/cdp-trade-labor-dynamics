@@ -1,0 +1,17 @@
+import os
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+def p(*a): return os.path.join(ROOT, *a)
+def env_path(var, default):
+    v = os.environ.get(var, default)
+    return v if os.path.isabs(v) else p(v)
+BASELINE_CONST = lambda: env_path("CDP_BASELINE_CONST", "inputs/ex1_const/data/Baseline_economy_constant_fundamentals.mat")
+BASELINE_TV    = lambda: env_path("CDP_BASELINE_TV", "inputs/ex1_tv/data/Baseline_economy.mat")
+BASELINE_TV_LDYN = lambda: env_path("CDP_BASELINE_TV_LDYN", "inputs/ex1_tv/data/Baseline_economy_Ldyn.mat")
+EX2_CF         = lambda: env_path("CDP_EX2_CF", "inputs/ex2/data/Counterfactual_economy_constant_fundamentals_Example_2.mat")
+MAIN_CF = lambda: env_path("CDP_MAIN_CF", "inputs/main/data/Counterfactual_economy.mat")
+EX3_CF         = lambda: env_path("CDP_EX3_CF", "inputs/ex3/data/Counterfactual_economy_Example_3.mat")
+FOURSECTOR_ZIP = lambda: env_path("CDP_FOURSECTOR_ZIP", "inputs/four_sector/CDP_codes_four_sectors.zip")
+DIAGMU_BASE = lambda: env_path("CDP_DIAGMU_BASE", "inputs/main/data/Baseline_economy_diagmu.mat")
+DIAGMU_CF = lambda: env_path("CDP_DIAGMU_CF", "inputs/main/data/Counterfactual_economy_welfare_inputs.mat")
+L0_CSV = lambda: env_path("CDP_L0_CSV", "inputs/ex1_tv/matlab/baseline_build/L0_zero_nonem.csv")
+ROW_TXT = lambda: env_path("CDP_ROW_TXT", "inputs/main/matlab/ROWnew.txt")

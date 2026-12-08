@@ -1,0 +1,16 @@
+    wage iteration 24: sum sq step = 1.043e-01  (0s)
+    wage iteration 49: sum sq step = 5.554e-03  (1s)
+    wage iteration 74: sum sq step = 4.155e-04  (1s)
+    wage iteration 99: sum sq step = 3.708e-05  (2s)
+    wage iteration 124: sum sq step = 3.670e-06  (2s)
+    wage iteration 149: sum sq step = 3.827e-07  (3s)
+    wage iteration 164: sum sq step = 9.985e-08  (3s)
+    wage iteration 24: sum sq step = 1.043e-01  (4s)
+    wage iteration 49: sum sq step = 5.554e-03  (7s)
+    wage iteration 74: sum sq step = 4.155e-04  (11s)
+    wage iteration 99: sum sq step = 3.708e-05  (15s)
+    wage iteration 124: sum sq step = 3.670e-06  (18s)
+    wage iteration 149: sum sq step = 3.827e-07  (21s)
+    wage iteration 164: sum sq step = 9.985e-08  (23s)
+RAN []
+47 of 48 comparisons PASS

@@ -1,0 +1,72 @@
+{
+ "example": "four_sector",
+ "figures": [
+  {
+   "fig": "S.2-analog",
+   "status": "RAN",
+   "files": [
+    "outputs/figures/four_sector/Figure_S2_four_sector_analog.pdf",
+    "outputs/figures/four_sector/Figure_S2_four_sector_analog.png"
+   ]
+  }
+ ],
+ "notes": [],
+ "four_sector_change_pp": {
+  "Manufacturing": -0.2897718377723102,
+  "W & Retail": 0.3231845534095559,
+  "Construction": 0.4480580555540641,
+  "Services": -0.48147077119130444
+ },
+ "start_shares_pct": {
+  "Manufacturing": 16.52205684695432,
+  "W & Retail": 14.989811757073271,
+  "Construction": 7.60569873919504,
+  "Services": 60.882432656777354
+ },
+ "comparison": [
+  {
+   "id": "S.2/Manufacturing/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 54 pts",
+   "ours": 0.9464999155284772,
+   "reference": 0.0,
+   "abs_diff": 0.9464999155284772,
+   "tol": 0.007499906053721572,
+   "status": "INFO",
+   "note": "reduced 4-sector model vs 22-sector paper; reported, not pass/fail"
+  },
+  {
+   "id": "S.2/Services/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 54 pts",
+   "ours": 1.7180963121115838,
+   "reference": 0.0,
+   "abs_diff": 1.7180963121115838,
+   "tol": 0.007499906053721546,
+   "status": "INFO",
+   "note": "reduced 4-sector model vs 22-sector paper; reported, not pass/fail"
+  },
+  {
+   "id": "S.2/W & Retail/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 0.4023930682552468,
+   "reference": 0.0,
+   "abs_diff": 0.4023930682552468,
+   "tol": 0.0007499887669614403,
+   "status": "INFO",
+   "note": "reduced 4-sector model vs 22-sector paper; reported, not pass/fail"
+  },
+  {
+   "id": "S.2/Construction/baseline",
+   "kind": "curve",
+   "what": "max |ours - authors| over 55 pts",
+   "ours": 0.37258399075685933,
+   "reference": 0.0,
+   "abs_diff": 0.37258399075685933,
+   "tol": 0.0007499887669614491,
+   "status": "INFO",
+   "note": "reduced 4-sector model vs 22-sector paper; reported, not pass/fail"
+  }
+ ]
+}
